@@ -1983,7 +1983,8 @@ clause_test5(Result) :- findall([I, T], clause(p_clause__insect(I), T), Result).
    + (fails,
       no_exception)
    # "[ISO] clause/2".
-clause_test6(Body) :- clause(x, Body). % TODO:[JF] note that 'x' is not defined
+% clause_test6(Body) :- clause(x, Body). % TODO:[JF] note that 'x' is not defined
+clause_test6(Body) :- C = x, clause(C, Body). % TODO:[JF] execute as 'user' code? no compile time error?
 
 % TODO:[JF] fix, clause/2 should throw exception
 :- test clause_test7(B) + exception(error(instantation_error, _))
@@ -2016,7 +2017,8 @@ clause_test11 :- clause(p_clause__legs(A, 6), p_clause__insect(f(A))).
 :- test clause_test12
    + exception(error(type_error(callable, 5), _))
    # "[ISO-eddbali] clause/2: bug()".
-clause_test12 :- clause(f(_), 5).
+% clause_test12 :- clause(f(_), 5).
+clause_test12 :- C = f(_), clause(C, 5). % TODO:[JF] execute as 'user' code? no compile time error?
 
 % f(_) :- fail. % TODO:[JF] it should not be needed (for this error)
 
