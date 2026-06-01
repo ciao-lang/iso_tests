@@ -5684,7 +5684,6 @@ halt_test4 :- halt(_).
 
 % NOTE: Current issues in Ciao:
 %
-%  - `pi/0` is not implemented (see comments).
 %  - `xor/2` is also available as the Ciao-specific `(#)/2`.
 %
 % NOTE: Incompatibilities in Ciao:
@@ -6383,12 +6382,10 @@ eval_test73(S) :- S is tan(0).
 
 % NOTE: Current issues in Ciao:
 %
-%  - pi/0 is not implemented
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] implement, this is a dummy test
 :- test eval_test74(S) + not_fails
-   # "[ISO-cor2] arith pi/0: bug()".
+   # "[ISO-cor2] arith pi/0".
 
 eval_test74(S) :- S is pi.
 
