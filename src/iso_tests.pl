@@ -5720,10 +5720,9 @@ eval_test3(S) :- S is '+'(0, 3.2 +11).
 
 eval_test4(S) :- S is '+'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '+'/2: bug()".
+   # "[ISO-cor1] arith '+'/2".
 
 eval_test5(S) :- S is '+'(foo, 77).
 
@@ -5747,10 +5746,9 @@ eval_test8(S) :- S is '-'(3.2 -11).
 
 eval_test9(S) :- S is '-'(_N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test10(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '-'/2: bug()".
+   # "[ISO-cor1] arith '-'/2".
 
 eval_test10(S) :- S is '-'(foo).
 
@@ -5774,10 +5772,9 @@ eval_test13(S) :- S is '-'(0, 3.2 +11).
 
 eval_test14(S) :- S is '-'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test15(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '-'/2: bug()".
+   # "[ISO-cor1] arith '-'/2".
 
 eval_test15(S) :- S is '-'(foo, 77).
 
@@ -5801,10 +5798,9 @@ eval_test18(S) :- S is '*'(1.5, 3.2 +11).
 
 eval_test19(S) :- S is '*'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test20(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '*'/2: bug()".
+   # "[ISO-cor1] arith '*'/2".
 
 eval_test20(S) :- S is '*'(foo, 77).
 
@@ -5843,10 +5839,9 @@ eval_test26(S) :- S is '//'(-7, 3).
 
 eval_test27(S) :- S is '/'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test28(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '/'/2: bug()".
+   # "[ISO-cor1] arith '/'/2".
 
 eval_test28(S) :- S is '/'(foo, 77).
 
@@ -5885,10 +5880,9 @@ eval_test32(S) :- S is mod(7, -2).
 
 eval_test33(S) :- S is mod(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test34(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith 'mod'/2: bug()".
+   # "[ISO-cor1] arith 'mod'/2".
 
 eval_test34(S) :- S is mod(foo, 77).
 
@@ -5943,10 +5937,9 @@ eval_test43(S) :- S is ceiling(-0.5).
 
 eval_test44(S) :- S is truncate(-0.5).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test45(S) 
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith truncate/1: bug()".
+   # "[ISO-cor1] arith truncate/1".
 
 eval_test45(S) :- S is truncate(foo).
 
@@ -5971,10 +5964,9 @@ eval_test48(S) :- S is float(5//3).
 
 eval_test49(S) :- S is float(_X).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test50(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith float/1: bug()".
+   # "[ISO-cor1] arith float/1".
 
 eval_test50(S) :- S is float(foo).
 
@@ -5998,10 +5990,9 @@ eval_test53(S) :- S is abs(3.2 -11.0).
 
 eval_test54(S) :- S is abs(_N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test55(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith abs/1: bug()".
+   # "[ISO-cor1] arith abs/1".
 
 eval_test55(S) :- S is abs(foo).
 
@@ -6064,10 +6055,9 @@ power_test3(S) :- S is '**'(5, -1).
 
 power_test4(S) :- S is '**'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test power_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '**'/2: bug()".
+   # "[ISO-cor1] arith '**'/2".
 
 power_test5(S) :- S is '**'(foo, 2).
 
@@ -6099,10 +6089,9 @@ sin_test2(S) :- S is sin(_N).
 
 sin_test3(S) :- S is sin(0).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test sin_test4(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith sin/1: bug()".
+   # "[ISO-cor1] arith sin/1".
 
 sin_test4(S) :- S is sin(foo).
 
@@ -6131,10 +6120,9 @@ cos_test2(S) :- S is cos(_N).
 
 cos_test3(S) :- S is cos(0).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test cos_test4(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith cos/1: bug()".
+   # "[ISO-cor1] arith cos/1".
 
 cos_test4(S) :- S is cos(foo).
 
@@ -6167,10 +6155,9 @@ atan_test3(S) :- S is atan(_N).
 
 atan_test4(S) :- S is atan(0.0).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test atan_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith atan/1: bug()".
+   # "[ISO-cor1] arith atan/1".
 
 atan_test5(S) :- S is atan(foo).
 
@@ -6197,10 +6184,9 @@ exp_test3(S) :- S is exp(_N).
 
 exp_test4(S) :- S is exp(0).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test exp_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith exp/1: bug()".
+   # "[ISO-cor1] arith exp/1".
 
 exp_test5(S) :- S is exp(foo).
 
@@ -6235,10 +6221,9 @@ log_test3(S) :- S is log(_N).
 
 log_test4(S) :- S is log(0).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test log_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith log/1: bug()".
+   # "[ISO-cor1] arith log/1".
 
 log_test5(S) :- S is log(foo).
 
@@ -6284,10 +6269,9 @@ sqrt_test4(S) :- S is sqrt(_N).
 
 sqrt_test5(S) :- S is sqrt(-1.0).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test sqrt_test6(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith sqrt/1: bug()".
+   # "[ISO-cor1] arith sqrt/1".
 
 sqrt_test6(S) :- S is sqrt(foo).
 
@@ -6454,10 +6438,9 @@ bit_rl_test3(S) :- S is '>>'(-16, 2).
 
 bit_rl_test4(S) :- S is '>>'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test bit_rl_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '>>'/2: bug()".
+   # "[ISO-cor1] arith '>>'/2".
 
 bit_rl_test5(S) :- S is '>>'(foo, 2).
 
@@ -6489,10 +6472,9 @@ bit_lr_test3(S) :- S is '<<'(-16, 2).
 
 bit_lr_test4(S) :- S is '<<'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test bit_lr_test5(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '<<'/2: bug()".
+   # "[ISO-cor1] arith '<<'/2".
 
 bit_lr_test5(S) :- S is '<<'(foo, 2).
 
@@ -6529,10 +6511,9 @@ bit_and_test4(S) :- S is /\(-10, 12).
 
 bit_and_test5(S) :- S is '/\\'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test bit_and_test6(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '/\\'/2: bug()".
+   # "[ISO-cor1] arith '/\\'/2".
 
 bit_and_test6(S) :- S is '/\\'(foo, 2).
 
@@ -6570,10 +6551,9 @@ bit_or_test4(S) :- S is \/(-10, 12).
 
 bit_or_test5(S) :- S is '\\/'(77, _N).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test bit_or_test6(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-cor1] arith '\\/'/2: bug()".
+   # "[ISO-cor1] arith '\\/'/2".
 
 bit_or_test6(S) :- S is '\\/'(foo, 2).
 
