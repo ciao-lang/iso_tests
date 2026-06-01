@@ -4828,52 +4828,45 @@ subatom_test8 :- sub_atom(_W, 3, 2, _Z, _S).
 
 subatom_test9 :- sub_atom(f(a), 2, 2, _Z, _S).
 
-% TODO:[JF] missing type check on 5th argument
 :- test subatom_test10
    + exception(error(type_error(atom, 2), _))
-   # "[ISO-eddbali] sub_atom/5: bug()".
+   # "[ISO-eddbali] sub_atom/5".
 
 subatom_test10 :- sub_atom('Banana', 4, 2, _Z, 2).
 
-% TODO:[JF] missing type check on 2nd argument
 :- test subatom_test11
    + exception(error(type_error(integer, a), _))
-   # "[ISO-eddbali] sub_atom/5: bug()".
+   # "[ISO-eddbali] sub_atom/5".
 
 subatom_test11 :- sub_atom('Banana', a, 2, _Z, _S).
 
-% TODO:[JF] missing type check on 3rd argument
 :- test subatom_test12
    + exception(error(type_error(integer, n), _))
-   # "[ISO-eddbali] sub_atom/5: bug()".
+   # "[ISO-eddbali] sub_atom/5".
 
 subatom_test12 :- sub_atom('Banana', 4, n, _Z, _S).
 
-% TODO:[JF] missing type check on 4th argument
 :- test subatom_test13
    + exception(error(type_error(integer, m), _))
-   # "[ISO-eddbali] sub_atom/5: bug()".
+   # "[ISO-eddbali] sub_atom/5".
 
 subatom_test13 :- sub_atom('Banana', 4, _Y, m, _S).
 
-% TODO:[JF] missing type check on 2nd argument
 :- test subatom_test14
    + exception(error(domain_error(not_less_than_zero, -2), _))
-   # "[ISO-sics] sub_atom/5: bug()".
+   # "[ISO-sics] sub_atom/5".
 
 subatom_test14 :- sub_atom('Banana', -2, 3, 4, _S).
 
-% TODO:[JF] missing type check on 3rd argument
 :- test subatom_test15
    + exception(error(domain_error(not_less_than_zero, -3), _))
-   # "[ISO-sics] sub_atom/5: bug()".
+   # "[ISO-sics] sub_atom/5".
 
 subatom_test15 :- sub_atom('Banana', 2, -3, 4, _S).
 
-% TODO:[JF] missing type check on 4th argument
 :- test subatom_test16
    + exception(error(domain_error(not_less_than_zero, -4), _))
-   # "[ISO-sics] sub_atom/5: bug()".
+   # "[ISO-sics] sub_atom/5".
 
 subatom_test16 :- sub_atom('Banana', 2, 3, -4, _S).
 
