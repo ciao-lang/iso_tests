@@ -5684,12 +5684,8 @@ halt_test4 :- halt(_).
 
 % NOTE: Current issues in Ciao:
 %
-%  - Culprit term in type error evaluable must report `N/A` instead of
-%    the culprit term (e.g., `type_error(evaluable, foo/3)` intead of
-%    `type_error(evaluable, foo(a,b,c))`)
-%    (see `"fix internals:error_term for type_error(evaluable)"` comments)
-%  - Some arithmetic functors are not implemented (see comments).
-%  - `xor/2` is implemented as `(#)/2`.
+%  - `pi/0` is not implemented (see comments).
+%  - `xor/2` is also available as the Ciao-specific `(#)/2`.
 %
 % NOTE: Incompatibilities in Ciao:
 %
@@ -6280,25 +6276,21 @@ sqrt_test6(S) :- S is sqrt(foo).
 
 % NOTE: Current issues in Ciao:
 %
-%  - max/2 is not implemented
 %  - some tests from ISOcor2 are missing
 
-% TODO:[JF] implement max/2
 :- test eval_test63(S) => (S=(3)) + no_exception
-   # "[ISO-cor2] arith max/2: bug()".
+   # "[ISO-cor2] arith max/2".
 
 eval_test63(S) :- S is max(2, 3).
 
-% TODO:[JF] implement max/2
 :- test eval_test64(S) + exception(error(instantiation_error, _))
-   # "[ISO-cor2] arith max/2: bug()".
+   # "[ISO-cor2] arith max/2".
 
 eval_test64(S) :- S is max(_N,3).
 
-% TODO:[JF] implement max/2
 :- test eval_test65(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-ciao] arith max/2: bug()".
+   # "[ISO-ciao] arith max/2".
 
 eval_test65(S) :- S is max(3,foo).
 
@@ -6307,26 +6299,22 @@ eval_test65(S) :- S is max(3,foo).
 
 % NOTE: Current issues in Ciao:
 %
-%  - min/2 is not implemented
 %  - some tests from ISOcor2 are missing
 
-% TODO:[JF] implement min/2
 :- test eval_test66(S) => (S=(2)) + no_exception
-   # "[ISO] arith min/2: bug()".
+   # "[ISO] arith min/2".
 
 eval_test66(S) :- S is min(2, 3).
 
-% TODO:[JF] implement min/2
 :- test eval_test67(S)
    + exception(error(instantiation_error, _))
-   # "[ISO] arith min/2: bug()".
+   # "[ISO] arith min/2".
 
 eval_test67(S) :- S is min(_N,3).
 
-% TODO:[JF] fix internals:error_term for type_error(evaluable)
 :- test eval_test68(S)
    + exception(error(type_error(evaluable, foo/0), _))
-   # "[ISO-ciao] arith min/2: bug()".
+   # "[ISO-ciao] arith min/2".
 
 eval_test68(S) :- S is min(3,foo).
 
@@ -6335,12 +6323,10 @@ eval_test68(S) :- S is min(3,foo).
 
 % NOTE: Current issues in Ciao:
 %
-%  - (^)/2 is not implemented
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] implement, this is a dummy test
 :- test eval_test69(S) + not_fails
-   # "[ISO-cor2] arith ^/2: bug()".
+   # "[ISO-cor2] arith ^/2".
 
 eval_test69(S) :- S is 3^3.
 
@@ -6349,12 +6335,10 @@ eval_test69(S) :- S is 3^3.
 
 % NOTE: Current issues in Ciao:
 %
-%  - asin/1 is not implemented
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] implement, this is a dummy test
 :- test eval_test70(S) + not_fails
-   # "[ISO-cor2] arith asin/1: bug()".
+   # "[ISO-cor2] arith asin/1".
 
 eval_test70(S) :- S is asin(0).
 
@@ -6363,12 +6347,10 @@ eval_test70(S) :- S is asin(0).
 
 % NOTE: Current issues in Ciao:
 %
-%  - acos/1 is not implemented
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] implement, this is a dummy test
 :- test eval_test71(S) + not_fails
-   # "[ISO-cor2] arith acos/1: bug()".
+   # "[ISO-cor2] arith acos/1".
 
 eval_test71(S) :- S is acos(0).
 
@@ -6377,12 +6359,10 @@ eval_test71(S) :- S is acos(0).
 
 % NOTE: Current issues in Ciao:
 %
-%  - atan2/2 is not implemented
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] implement, this is a dummy test
 :- test eval_test72(S) + not_fails
-   # "[ISO-cor2] arith atan2/1: bug()".
+   # "[ISO-cor2] arith atan2/1".
 
 eval_test72(S) :- S is atan2(0,0).
 
@@ -6391,12 +6371,10 @@ eval_test72(S) :- S is atan2(0,0).
 
 % NOTE: Current issues in Ciao:
 %
-%  - tan/1 is not implemented
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] implement, this is a dummy test
 :- test eval_test73(S) + not_fails
-   # "[ISO-cor2] arith tan/1: bug()".
+   # "[ISO-cor2] arith tan/1".
 
 eval_test73(S) :- S is tan(0).
 
@@ -6605,13 +6583,10 @@ bit_not_test6(S) :- S is '\\'(2.5).
 
 % NOTE: Current issues in Ciao:
 %
-%  - xor/2 is implemented but with other name ((#)/2)
 %  - tests from ISOcor2 are missing
 
-% TODO:[JF] rename # by xor
-% TODO:[JF] add more tests
 :- test xor_test1(S) + not_fails
-   # "[ISO-cor2] arith xor/2: bug()".
+   # "[ISO-cor2] arith xor/2".
 
 xor_test1(S) :- S is xor(0,0).
 
