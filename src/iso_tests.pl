@@ -26,6 +26,9 @@ for checking compliance of Ciao with the ISO Prolog standard using the
    - `bug()`: The test fails but fixing it is feasible in Ciao.
    - `bug(wontfix)`: The test fails but we are not considering fixing it
      (without breaking some useful Ciao feature).
+   - `(non-ISO extension)` in the description: an `[ISO-ciao]` test of
+     intentional Ciao behavior that deviates from the standard (usually
+     paired with a `bug(wontfix)` test keeping the ISO expectation).
 
 The tests follow (when possible) the order specified in the ISO/IEC
 13211-1 document. Additionally, it contain references to the documents
@@ -2304,22 +2307,19 @@ retract_test11(X) :- retract((atom(X) :- X == '[]')).
    # "[ISO] abolish/1: bug()".
 abolish_test1 :- G=abolish(undef__foo1/2), call(G), throw(iso_requires_no_warning). % TODO:[JF] it should succeed, silently, even if the predicate do not exists
 
-% TODO:[JF] fix
 :- test abolish_test2
    + exception(error(instantiation_error, _))
-   # "[ISO] abolish/1: bug()".
+   # "[ISO] abolish/1".
 abolish_test2 :- abolish(undef__foo2/_).
 
-% TODO:[JF] fix
 :- test abolish_test3
    + exception(error(type_error(predicate_indicator, undef__foo3), _))
-   # "[ISO] abolish/1: bug()".
+   # "[ISO] abolish/1".
 abolish_test3 :- abolish(undef__foo3).
 
-% TODO:[JF] fix
 :- test abolish_test4
    + exception(error(type_error(predicate_indicator, undef__foo4(_)), _))
-   # "[ISO] abolish/1: bug()".
+   # "[ISO] abolish/1".
 abolish_test4 :- abolish(undef__foo4(_)).
 
 % TODO:[JF] abolish_test5 is dangerous, the same is tested with abolish_test9
@@ -2350,9 +2350,8 @@ abolish_test7(Result) :-
 p_abolish__insect(ant).
 p_abolish__insect(bee).
 
-% TODO:[JF] fix
 :- test abolish_test8 + exception(error(instantiation_error, _))
-   # "[ISO-eddbali] abolish/1: bug()".
+   # "[ISO-eddbali] abolish/1".
 abolish_test8 :- abolish(p_abolish__foo/_).
 
 % TODO:[JF] some systems allow abolishing static procedures and some
@@ -2367,37 +2366,47 @@ abolish_test9 :- abolish(p_abolish__bar/1).
 % Some static pred
 p_abolish__bar(_) :- true.
 
-% TODO:[JF] fix
 :- test abolish_test10
    + exception(error(type_error(integer, a), _))
-   # "[ISO-eddbali] abolish/1: bug()".
+   # "[ISO-eddbali] abolish/1".
 abolish_test10 :- abolish(p_abolish__foo/a).
 
-% TODO:[JF] fix
 :- test abolish_test11
    + exception(error(domain_error(not_less_than_zero, -1), _))
-   # "[ISO-eddbali] abolish/1: bug()".
+   # "[ISO-eddbali] abolish/1".
 abolish_test11 :- abolish(p_abolish__foo /(-1)).
 
-% TODO:[JF] fix
+% Predicate indicator whose arity exceeds the predicate limit
+% (max_procedure_arity). ISO mandates representation_error(max_arity)
+% (a single arity limit); Ciao intentionally reports the
+% predicate-specific max_procedure_arity instead (as SWI-Prolog does,
+% see the paired abolish_test12b), so this ISO test fails by design.
 :- test abolish_test12
    + exception(error(representation_error(max_arity), _))
-   # "[ISO-eddbali] abolish/1: bug()".
+   # "[ISO-eddbali] abolish/1: bug(wontfix)".
 abolish_test12 :-
-    current_prolog_flag(max_arity, A), A1 is A + 1,
+    current_prolog_flag(max_procedure_arity, A), A1 is A + 1,
     abolish(p_abolish__foo/A1).
 
-% TODO:[JF] fix
+% Same case, Ciao's actual non-ISO extension behavior: it reports
+% representation_error(max_procedure_arity), as SWI-Prolog does.
+:- test abolish_test12b
+   + exception(error(representation_error(max_procedure_arity), _))
+   # "[ISO-ciao] abolish/1 (non-ISO extension)".
+abolish_test12b :-
+    current_prolog_flag(max_procedure_arity, A), A1 is A + 1,
+    abolish(p_abolish__foo/A1).
+
 :- test abolish_test13
    + exception(error(type_error(atom, 5), _))
-   # "[ISO-eddbali] abolish/1: bug()".
+   # "[ISO-eddbali] abolish/1".
 abolish_test13 :- abolish(5/a).
 
 % TODO:[JF] fix
 % (similar to abolish_test3, but functor name exists)
 :- test abolish_test14            
    + exception(error(type_error(predicate_indicator, p_abolish__insect2), _))
-   # "[ISO-eddbali] abolish/1: bug()".
+   # "[ISO-eddbali] abolish/1".
 abolish_test14 :- abolish(p_abolish__insect2).
 
 :- dynamic(p_abolish__insect2/1).
