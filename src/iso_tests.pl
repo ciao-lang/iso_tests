@@ -5567,22 +5567,19 @@ setpflag_test1 :-
     with_pflag(unknown, fail, current_prolog_flag(unknown, What)),
     What = fail.
 
-% TODO:[JF] instantiation error
 :- test setpflag_test2
    + exception(error(instantiation_error, _))
-   # "[ISO] set_prolog_flag/2: bug()".
+   # "[ISO] set_prolog_flag/2".
 setpflag_test2 :- set_prolog_flag(_X, off).
 
-% TODO:[JF] type error
 :- test setpflag_test3
    + exception(error(type_error(atom, 5), _))
-   # "[ISO] set_prolog_flag/2: bug()".
+   # "[ISO] set_prolog_flag/2".
 setpflag_test3 :- set_prolog_flag(5, decimals).
 
-% TODO:[JF] domain error for unknown flag
 :- test setpflag_test4
    + exception(error(domain_error(prolog_flag, date), _))
-   # "[ISO] set_prolog_flag/2: bug()".
+   # "[ISO] set_prolog_flag/2".
 setpflag_test4 :- set_prolog_flag(date, 'July 1988').
 
 % TODO:[JF] flag_value term should be flag name + flag value
@@ -5591,10 +5588,9 @@ setpflag_test4 :- set_prolog_flag(date, 'July 1988').
    # "[ISO] set_prolog_flag/2: bug()".
 setpflag_test5 :- set_prolog_flag(debug, trace).
 
-% TODO:[JF] modify error if flag is read-only
 :- test setpflag_test6
    + exception(error(permission_error(modify, flag, max_arity), _))
-   # "[ISO-eddbali] set_prolog_flag/2: bug()".
+   # "[ISO-eddbali] set_prolog_flag/2".
 setpflag_test6 :- set_prolog_flag(max_arity, 40).
 
 % ---------------------------------------------------------------------------
@@ -5620,7 +5616,7 @@ currentflag_test2(Result) :-
 
 :- test currentflag_test3
    + exception(error(type_error(atom, 5), _))
-   # "[ISO] current_prolog_flag/2: bug()".
+   # "[ISO] current_prolog_flag/2".
 currentflag_test3 :- current_prolog_flag(5, _Y).
 
 :- test currentflag_test4
@@ -5642,16 +5638,14 @@ currentflag_test5 :-
    # "[ISO-eddbali] current_prolog_flag/2: bug()".
 currentflag_test6(V) :- current_prolog_flag(debug, V).
 
-% TODO:[JF] domain errors
 :- test currentflag_test7
    + exception(error(domain_error(prolog_flag, warning), _))
-   # "[ISO-eddbali] current_prolog_flag/2: bug()".
+   # "[ISO-eddbali] current_prolog_flag/2".
 currentflag_test7 :- current_prolog_flag(warning, _Y).
 
-% TODO:[JF] type error
 :- test currentflag_test8
    + exception(error(type_error(atom, 1 + 2), _))
-   # "[ISO-eddbali] current_prolog_flag/2: bug()".
+   # "[ISO-eddbali] current_prolog_flag/2".
 currentflag_test8 :- current_prolog_flag(1 + 2, flag).
 
 % ---------------------------------------------------------------------------
