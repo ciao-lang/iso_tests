@@ -2053,28 +2053,34 @@ currentpredicate_test4(A) :- current_predicate(p_current__foo/A).
 currentpredicate_test5(Result) :-
     findall(Name, current_predicate(Name/1), Result).
 
-% TODO:[JF] throw exception
 :- test currentpredicate_test6
    + exception(error(type_error(predicate_indicator, 4), _))
-   # "[ISO] current_predicate/1: bug()".
+   # "[ISO] current_predicate/1".
 currentpredicate_test6 :- current_predicate(4).
 
-% TODO:[JF] throw exception
 :- test currentpredicate_test7(X) : (X=p_clause__dog)
    + exception(error(type_error(predicate_indicator, p_clause__dog), _))
-   # "[ISO-eddbali] current_predicate/1: bug()".
+   # "[ISO-eddbali] current_predicate/1".
 currentpredicate_test7(X) :- current_predicate(X).
 
-% TODO:[JF] throw exception
 :- test currentpredicate_test8(X) : (X=0/p_clause__dog)
    + exception(error(type_error(predicate_indicator, 0/p_clause__dog), _))
-   # "[ISO-eddbali] current_predicate/1: bug()".
+   # "[ISO-eddbali] current_predicate/1".
 currentpredicate_test8(X) :- current_predicate(X).
 
 :- test currentpredicate_test9(X, Result)
    => (sublist([p_clause__cat/0, p_clause__dog/0, p_clause__elk/1, p_clause__insect/1, p_clause__legs/2], Result))
    # "[ISO-eddbali] current_predicate/1".
 currentpredicate_test9(X, Result) :- findall(X, current_predicate(X), Result).
+
+% A well-formed predicate indicator whose arity exceeds any existing
+% predicate (here also beyond max_procedure_arity) is NOT an error:
+% it simply names no current predicate, so current_predicate/1 fails
+% (ISOcore#8.8.2.3). Unlike abolish/1, the arity limit does not apply
+% here. (Some systems wrongly raise representation_error/type_error.)
+:- test currentpredicate_test10 + fails
+   # "[ISO] current_predicate/1".
+currentpredicate_test10 :- current_predicate(p_clause__cat/1000000).
 
 % ===========================================================================
 %! # 8.9 Clause creation and destruction
