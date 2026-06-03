@@ -5582,11 +5582,19 @@ setpflag_test3 :- set_prolog_flag(5, decimals).
    # "[ISO] set_prolog_flag/2".
 setpflag_test4 :- set_prolog_flag(date, 'July 1988').
 
-% TODO:[JF] flag_value term should be flag name + flag value
+% Ciao has no `debug' prolog flag: debugging is controlled by the
+% predicates debug/0, trace/0, notrace/0 (see library(debugger)).
 :- test setpflag_test5
    + exception(error(domain_error(flag_value, debug+trace), _))
-   # "[ISO] set_prolog_flag/2: bug()".
+   # "[ISO] set_prolog_flag/2: bug(wontfix)".
 setpflag_test5 :- set_prolog_flag(debug, trace).
+
+% Coverage for domain_error(flag_value,_) with a flag Ciao implements
+% (the eddbali debug+trace case is wontfix); `unknown' is an ISO flag.
+:- test setpflag_test5b
+   + exception(error(domain_error(flag_value, unknown+sometimes), _))
+   # "[ISO-ciao] set_prolog_flag/2".
+setpflag_test5b :- set_prolog_flag(unknown, sometimes).
 
 :- test setpflag_test6
    + exception(error(permission_error(modify, flag, max_arity), _))
@@ -5601,10 +5609,11 @@ setpflag_test6 :- set_prolog_flag(max_arity, 40).
 %  - some tests depend on unimplemented flags
 %  - instantiation, type or domain errors
 
-% TODO:[JF] add this flag?
+% Ciao has no `debug' prolog flag: debugging is controlled by the
+% predicates debug/0, trace/0, notrace/0 (see library(debugger)).
 :- test currentflag_test1
    + not_fails
-   # "[ISO] current_prolog_flag/2: bug()".
+   # "[ISO] current_prolog_flag/2: bug(wontfix)".
 currentflag_test1 :- current_prolog_flag(debug, off).
 
 % TODO:[JF] arbitrary list
@@ -5631,11 +5640,12 @@ currentflag_test4 :-
 currentflag_test5 :-
     with_pflag(unknown, warning, current_prolog_flag(unknown, error)).
 
-% TODO:[JF] add this flag?
+% Ciao has no `debug' prolog flag: debugging is controlled by the
+% predicates debug/0, trace/0, notrace/0 (see library(debugger)).
 :- test currentflag_test6(V)
    => (V = off)
    + not_fails
-   # "[ISO-eddbali] current_prolog_flag/2: bug()".
+   # "[ISO-eddbali] current_prolog_flag/2: bug(wontfix)".
 currentflag_test6(V) :- current_prolog_flag(debug, V).
 
 :- test currentflag_test7
