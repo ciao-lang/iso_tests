@@ -5281,10 +5281,9 @@ numberchars_test5 :- number_chars(3.3, ['3', '.', '3', 'E', +, '0']).
    # "[ISO] number_chars/2".
 numberchars_test6(A) :- number_chars(A, [-, '2', '5']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks
 :- test numberchars_test7(A) => (A=3)
    + not_fails
-   # "[ISO] number_chars/2: bug()".
+   # "[ISO] number_chars/2".
 numberchars_test7(A) :- number_chars(A, ['\n', ' ', '3']).
 
 % TODO:[JF] it should report syntax error
@@ -5293,16 +5292,14 @@ numberchars_test7(A) :- number_chars(A, ['\n', ' ', '3']).
    # "[ISO] number_chars/2: bug()".
 numberchars_test8 :- number_chars(_A, ['3', ' ']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept hex numbers
 :- test numberchars_test9(A) => (A=15)
    + not_fails
-   # "[ISO] number_chars/2: bug()".
+   # "[ISO] number_chars/2".
 numberchars_test9(A) :- number_chars(A, ['0', x, f]).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept codes
 :- test numberchars_test10(A) => (A=0'a)
    + not_fails
-   # "[ISO] number_chars/2: bug()".
+   # "[ISO] number_chars/2".
 numberchars_test10(A) :- number_chars(A, ['0', '''', a]).
 
 :- test numberchars_test11(A) => (A=4.2)
@@ -5341,22 +5338,19 @@ numberchars_test17 :- number_chars(_A, [a|_]).
    # "[ISO-sics] number_chars/2".
 numberchars_test18 :- number_chars(_A, [a, _]).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and oct numbers
 :- test numberchars_test19(A) => (A=9)
    + not_fails
-   # "[ISO-sics] number_chars/2: bug()".
+   # "[ISO-sics] number_chars/2".
 numberchars_test19(A) :- number_chars(A, [' ', '0', 'o', '1', '1']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and hex numbers
 :- test numberchars_test20(A) => (A=17)
    + not_fails
-   # "[ISO-sics] number_chars/2: bug()".
+   # "[ISO-sics] number_chars/2".
 numberchars_test20(A) :- number_chars(A, [' ', '0', 'x', '1', '1']).               
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and bin numbers
 :- test numberchars_test21(A) => (A=3)
    + not_fails
-   # "[ISO-sics] number_chars/2: bug()".
+   # "[ISO-sics] number_chars/2".
 numberchars_test21(A) :- number_chars(A, [' ', '0', 'b', '1', '1']).
 
 % TODO:[JF] number_chars/2 and number_codes/2 should report wrong oct numbers
@@ -5420,22 +5414,19 @@ numbercodes_test4 :- number_codes(33.0, [0'3|_L]).
    # "[ISO] number_codes/2".
 numbercodes_test5(A) :- number_codes(A, [0'-, 0'2, 0'5]).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and bin numbers
 :- test numbercodes_test6(A) => (A=3)
    + not_fails
-   # "[ISO] number_codes/2: bug()".
+   # "[ISO] number_codes/2".
 numbercodes_test6(A) :- number_codes(A, [0' , 0'3]).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept hex numbers
 :- test numbercodes_test7(A) => (A=15)
    + not_fails
-   # "[ISO] number_codes/2: bug()".
+   # "[ISO] number_codes/2".
 numbercodes_test7(A) :- number_codes(A, [0'0, 0'x, 0'f]).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept char code numbers
 :- test numbercodes_test8(A) => (A=0'a)
    + not_fails
-   # "[ISO] number_codes/2: bug()".
+   # "[ISO] number_codes/2".
 numbercodes_test8(A) :- number_codes(A, [0'0, 0''', 0'a]).
 
 :- test numbercodes_test9(A) => (A=4.2)
@@ -5471,26 +5462,23 @@ numbercodes_test15 :- number_codes(_X, [0'a|_]).
    # "[ISO-sics] number_codes/2".
 numbercodes_test16 :- number_codes(_X, [0'a, _]).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and bin numbers
 :- test numbercodes_test17(A, S) => (A=273, S=[50, 55, 51])
    + not_fails
-   # "[ISO-sics] number_codes/2: bug()".
+   # "[ISO-sics] number_codes/2".
 numbercodes_test17(A, S) :-
     number_chars(A, [' ', '0', 'x', '1', '1', '1']), % TODO:[JF] fixme
     number_codes(A, S).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and oct numbers
 :- test numbercodes_test18(A, S) => (A=73, S=[55, 51])
    + not_fails
-   # "[ISO-sics] number_codes/2: bug()".
+   # "[ISO-sics] number_codes/2".
 numbercodes_test18(A, S) :-
     number_chars(A, [' ', '0', 'o', '1', '1', '1']), % TODO:[JF] fixme
     number_codes(A, S).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should accept leading blanks and bin numbers
 :- test numbercodes_test19(A, S) => (A=7, S=[55])
    + not_fails
-   # "[ISO-sics] number_codes/2: bug()".
+   # "[ISO-sics] number_codes/2".
 numbercodes_test19(A, S) :-
     number_chars(A, [' ', '0', 'b', '1', '1', '1']), % TODO:[JF] fixme
     number_codes(A, S).
