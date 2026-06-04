@@ -5033,10 +5033,9 @@ atomchars_test8 :- atom_chars(_X, _Y).
 
 atomchars_test9 :- atom_chars(_A, [a, _E, c]).
 
-% TODO:[JF] missing checks
 :- test atomchars_test10
    + exception(error(instantiation_error, _))
-   # "[ISO-eddbali] atom_chars/2: bug()".
+   # "[ISO-eddbali] atom_chars/2".
 
 atomchars_test10 :- atom_chars(_A, [a, b|_L]).
 
@@ -5046,17 +5045,15 @@ atomchars_test10 :- atom_chars(_A, [a, b|_L]).
 
 atomchars_test11 :- atom_chars(f(a), _L).
 
-% TODO:[JF] wrong checks
 :- test atomchars_test12
    + exception(error(type_error(list, iso), _))
-   # "[ISO-eddbali] atom_chars/2: bug()".
+   # "[ISO-eddbali] atom_chars/2".
 
 atomchars_test12 :- atom_chars(_A, iso).
 
-% TODO:[JF] wrong checks
 :- test atomchars_test13
    + exception(error(type_error(character, f(b)), _))
-   # "[ISO-eddbali] atom_chars/2: bug()".
+   # "[ISO-eddbali] atom_chars/2".
 
 atomchars_test13 :- atom_chars(_A, [a, f(b)]).
 
@@ -5231,9 +5228,8 @@ charcode_test4(X) :- char_code(X, 163).
 
 charcode_test5 :- char_code('b', 0'b).
 
-% TODO:[JF] missing type check
 :- test charcode_test6 + exception(error(type_error(character, ab), _))
-   # "[ISO] char_code/2: bug()".
+   # "[ISO] char_code/2".
 
 charcode_test6 :- char_code('ab', _Int).
 
@@ -5325,16 +5321,14 @@ numberchars_test13 :- number_chars(_X, _Y).
    # "[ISO-eddbali] number_chars/2".
 numberchars_test14 :- number_chars(a, _Y).
 
-% TODO:[JF] missing type check
 :- test numberchars_test15
    + exception(error(type_error(list, 4), _))
-   # "[ISO-eddbali] number_chars/2: bug()".
+   # "[ISO-eddbali] number_chars/2".
 numberchars_test15 :- number_chars(_, 4).
 
-% TODO:[JF] fix type check
 :- test numberchars_test16
    + exception(error(type_error(character, 2), _))
-   # "[ISO-eddbali] number_chars/2: bug()".
+   # "[ISO-eddbali] number_chars/2".
 numberchars_test16 :- number_chars(_A, ['4', 2]).
 
 :- test numberchars_test17
