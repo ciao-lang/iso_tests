@@ -1989,26 +1989,22 @@ clause_test5(Result) :- findall([I, T], clause(p_clause__insect(I), T), Result).
 % clause_test6(Body) :- clause(x, Body). % TODO:[JF] note that 'x' is not defined
 clause_test6(Body) :- C = x, clause(C, Body). % TODO:[JF] execute as 'user' code? no compile time error?
 
-% TODO:[JF] fix, clause/2 should throw exception
-:- test clause_test7(B) + exception(error(instantation_error, _))
-   # "[ISO] clause/2: bug()".
+:- test clause_test7(B) + exception(error(instantiation_error, _))
+   # "[ISO] clause/2".
 clause_test7(B) :- clause(_, B).
 
-% TODO:[JF] fix, clause/2 should throw exception
 :- test clause_test8(X) + exception(error(type_error(callable, 4), _))
-   # "[ISO] clause/2: bug()".
+   # "[ISO] clause/2".
 clause_test8(X) :- clause(4, X).
 
-% TODO:[JF] fix, clause/2 should throw exception
 :- test clause_test9(N, Body)
    + exception(error(permission_error(access, private_procedure, p_clause__elk/1), _))
-   # "[ISO] clause/2: bug()".
+   # "[ISO] clause/2".
 clause_test9(N, Body) :- clause(p_clause__elk(N), Body).
 
-% TODO:[JF] fix, clause/2 should throw exception
 :- test clause_test10(Body)
    + exception(error(permission_error(access, private_procedure, atom/1), _))
-   # "[ISO] clause/2: bug()".
+   # "[ISO] clause/2".
 clause_test10(Body) :- clause(atom(_), Body).
 
 % TODO:[JF] creates cyclic term; missing check
@@ -2016,10 +2012,9 @@ clause_test10(Body) :- clause(atom(_), Body).
    # "[ISO] clause/2".
 clause_test11 :- clause(p_clause__legs(A, 6), p_clause__insect(f(A))).
 
-% TODO:[JF] fix, clause/2 should throw exception
 :- test clause_test12
    + exception(error(type_error(callable, 5), _))
-   # "[ISO-eddbali] clause/2: bug()".
+   # "[ISO-eddbali] clause/2".
 % clause_test12 :- clause(f(_), 5).
 clause_test12 :- C = f(_), clause(C, 5). % TODO:[JF] execute as 'user' code? no compile time error?
 
@@ -2127,7 +2122,7 @@ asserta_test4 :- asserta(_).
 asserta_test5 :- asserta(4).
 
 :- test asserta_test6 + exception(error(type_error(callable, 4), _))
-   # "[ISO] asserta/1: bug()".
+   # "[ISO] asserta/1".
 asserta_test6 :- C = (p_asserta6__foo(_) :- 4), asserta(C). % TODO:[JF] tmp var to avoid static error
 
 :- test asserta_test7
@@ -2178,7 +2173,7 @@ assertz_test4 :- assertz(_).
 assertz_test5 :- assertz(4).
 
 :- test assertz_test6 + exception(error(type_error(callable, 4), _))
-   # "[ISO] assertz/1: bug()".
+   # "[ISO] assertz/1".
 assertz_test6 :- C = (p_assertz6__foo(_) :- 4), assertz(C). % TODO:[JF] tmp var to avoid static error
 
 :- test assertz_test7
