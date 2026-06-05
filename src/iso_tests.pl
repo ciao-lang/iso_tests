@@ -5595,12 +5595,19 @@ setpflag_test6 :- set_prolog_flag(max_arity, 40).
    # "[ISO] current_prolog_flag/2: bug(wontfix)".
 currentflag_test1 :- current_prolog_flag(debug, off).
 
-% TODO:[JF] arbitrary list
-:- test currentflag_test2(Result)
-   => (sublist([[max_arity,255],[unknown,error]], Result))
+% Note: max_arity is processor-defined (ISO 7.11.2.3): its value is
+% `unbounded' or a positive integer, NOT necessarily 255 (255 was a
+% per-implementation context_info in the upstream stdprolog suite). The
+% `unknown' flag defaults to `error' (ISO 7.11.2.4).
+:- test currentflag_test2(Flags) => has_iso_flags(Flags)
    # "[ISO] current_prolog_flag/2".
-currentflag_test2(Result) :-
-    findall([X, Y], current_prolog_flag(X, Y), Result).
+currentflag_test2(Flags) :-
+    findall([X, Y], current_prolog_flag(X, Y), Flags).
+
+has_iso_flags(Flags) :-
+    member([unknown, error], Flags),
+    member([max_arity, V], Flags),
+    ( V == unbounded ; integer(V) ).
 
 :- test currentflag_test3
    + exception(error(type_error(atom, 5), _))
