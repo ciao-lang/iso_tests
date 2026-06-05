@@ -2716,12 +2716,12 @@ currentinput_test2 :- current_input(foo).
    # "[ISO-sics] current_input/1".
 currentinput_test3(S) :- current_input(S).
 
-% TODO:[JF] check behaviour of other Prologs (gprolog, ciao, scryer: no exception;
-%   swipl: existence error, trealla: domain error)
-:- test currentinput_test4(S2) 
+% NOTE: Behaviour on a closed stream handle differs across systems.
+% Ciao follows ISO 8.11.1's listed error and raises domain_error(stream,_).
+:- test currentinput_test4(S2)
    + (setup(closed_instream(S2)),
       exception(error(domain_error(stream, S2), _)))
-   # "[ISO-sics] current_input/1: bug()".
+   # "[ISO-sics] current_input/1".
 currentinput_test4(S2) :- current_input(S2).
 
 :- test currentinput_test5(S)
@@ -2747,12 +2747,12 @@ currentoutput_test2 :- current_output(foo).
    # "[ISO-sics] current_output/1".
 currentoutput_test3(S) :- current_output(S).
 
-% TODO:[JF] check behaviour of other Prologs (gprolog, ciao, scryer: no exception;
-%   swipl: existence error, trealla: domain error)
+% See currentinput_test4: Ciao raises domain_error(stream,_) on a closed
+% stream handle (ISO 8.11.1's listed error), where systems diverge.
 :- test currentoutput_test4(S)
    + (setup(closed_outstream(S)),
       exception(error(domain_error(stream, S), _)))
-   # "[ISO-sics] current_output/1: bug()".
+   # "[ISO-sics] current_output/1".
 currentoutput_test4(S) :- current_output(S).
 
 :- test currentoutput_test5(S)
