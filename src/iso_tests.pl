@@ -3024,11 +3024,10 @@ close_test8 :- close(foo).
 
 close_test9(S) :- close(S).
 
-% TODO:[JF] force(true) option is not implemented
 :- test close_test10(Sc)
    + (setup(curr_in(Sc)),
       not_fails)
-   # "[ISO-ciao] close/2: bug()".
+   # "[ISO-ciao] close/2".
 
 close_test10(Sc) :- close(Sc, [force(true)]).
 
