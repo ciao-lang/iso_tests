@@ -2452,10 +2452,9 @@ findall_test7(X, Goal, Result) :- findall(X, Goal, Result).
    # "[ISO] findall/3".
 findall_test8(X, Result) :- findall(X, 4, Result).
 
-% TODO:[JF] typecheck list in findall/3 (only in iso compat)
 :- test findall_test9
    + exception(error(type_error(list, [A|1]), _))
-   # "[ISO-sics] findall/3: bug()".
+   # "[ISO-sics] findall/3".
 findall_test9 :- findall(X, (X=1), [_|1]).
 
 % ---------------------------------------------------------------------------
@@ -2541,6 +2540,11 @@ bagof_test13(Result, X, Y, Z) :- bagof(X, Y^Z, Result).
    + exception(error(type_error(callable, 1), _))
    # "[ISO] bagof/3".
 bagof_test14(Result, X) :- bagof(X, 1, Result).
+
+:- test bagof_test15
+   + exception(error(type_error(list, [A|1]), _))
+   # "[ISO-ciao] bagof/3".
+bagof_test15 :- bagof(X, (X=1), [_|1]).
 
 % ---------------------------------------------------------------------------
 %! ## 8.10.3 setof/3 ISOcore#p85
@@ -2683,10 +2687,9 @@ setof_test27(Result) :- setof(_X, Y^Y^1, Result).
    # "[ISO-sics] setof/3".
 setof_test28(A) :- setof(X, X=1, [1|A]).
 
-% TODO:[JF] typecheck list in setof/3 (only in iso compat)
 :- test setof_test29
    + exception(error(type_error(list, [A|1]), _))
-   # "[ISO-sics] setof/3: bug()".
+   # "[ISO-sics] setof/3".
 setof_test29 :- setof(X, X=1, [_|1]).
 
 %! # 8.11 Stream selection and control
@@ -4674,10 +4677,9 @@ atomlength_test6 :- atom_length(1.23, 4).
 
 atomlength_test7 :- atom_length(atom, '4').
 
-% TODO:[JF] include missing check
 :- test atomlength_test8
    + exception(error(domain_error(not_less_than_zero, -4), Imp_def))
-   # "[ISO-eddbali] atom_length/2: bug()".
+   # "[ISO-eddbali] atom_length/2".
 
 atomlength_test8 :- atom_length(atom, -4).
 
