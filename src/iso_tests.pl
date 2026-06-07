@@ -2945,10 +2945,12 @@ setup_open16(S) :- open('/tmp/foo', write, S, [alias(a)]).
 
 cleanup_open16(S) :- close(S).
 
-% TODO:[JF] We need to implement reposition(true) in open/4, but this
-%   error is a bit different. Most Prolog system do not throw any
-%   exception while opening this device.
-
+% open/4 now raises permission_error(open, source_sink, reposition(true))
+% when reposition(true) is requested on a non-repositionable device (see
+% set_open_reposition/2 in iso_incomplete). This test is environment
+% dependent though: it only reaches that check if '/dev/tty' can be
+% opened at all (the test runner usually has no controlling terminal, so
+% open/4 raises existence_error(source_sink,'/dev/tty') first).
 :- test open_test17
    + exception(error(permission_error(open, source_sink, reposition(true)), _))
    # "[ISO-sics] open/4: bug()".
@@ -3205,15 +3207,9 @@ at_end_of_stream_test7 :-
 
 %! ## 8.11.9 set_stream_position/2 ISOcore#p90
 
-% NOTE: Current issues in Ciao:
-%
-%  - reposition(true) is not implemented in open/4
-%  - position(Pos) property is not implemented in stream_property/2
-
-% TODO:[JF] implement position/1 property in streams and reposition(true) in open/4
 :- test set_stream_position_test1
    + exception(error(instantiation_error, _))
-   # "[ISO-sics] set_stream_position/2: bug()".
+   # "[ISO-sics] set_stream_position/2".
 
 set_stream_position_test1 :-
     open('/tmp/bar', write, S, [reposition(true)]),
@@ -3228,12 +3224,11 @@ set_stream_position_test1 :-
 
 set_stream_position_test2(S) :- set_stream_position(S, _Pos).
 
-% TODO:[JF] implement position/1 property in streams and reposition(true) in open/4
-% TODO:[JF] both errors acceptable in ISO 
+% TODO:[JF] both errors acceptable in ISO
 :- test set_stream_position_test3
 %   + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
-   # "[ISO-sics] set_stream_position/2: bug()".
+   # "[ISO-sics] set_stream_position/2".
 
 set_stream_position_test3 :-
     open('/tmp/bar', write, S, [reposition(true)]),
@@ -3241,10 +3236,9 @@ set_stream_position_test3 :-
     set_stream_position(foo, Pos),
     close(S).
 
-% TODO:[JF] implement position/1 property in streams and reposition(true) in open/4
-:- test set_stream_position_test4(S) 
+:- test set_stream_position_test4(S)
    + exception(error(existence_error(stream, S), _))
-   # "[ISO-sics] set_stream_position/2: bug()".
+   # "[ISO-sics] set_stream_position/2".
 
 set_stream_position_test4(S) :-
     open('/tmp/bar', write, S, [reposition(true)]),
