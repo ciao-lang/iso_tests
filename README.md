@@ -32,7 +32,7 @@ To run specific tests you can use test filters. For example:
 This is the current status of running the test suite:
 ```
 Note: {Total:
-Passed: 991 (94.29%) Failed: 60 (5.71%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 1051 Run-Time Errors: 60
+Passed: 992 (94.39%) Failed: 59 (5.61%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 1051 Run-Time Errors: 59
 }
 ```
 

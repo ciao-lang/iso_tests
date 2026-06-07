@@ -5473,10 +5473,9 @@ numbercodes_test19(A, S) :-
     number_chars(A, [' ', '0', 'b', '1', '1', '1']), % TODO:[JF] fixme
     number_codes(A, S).
 
-% TODO:[JF] fix
 :- test numbercodes_test20(A) => (A=10)
    + not_fails
-   # "[ISO-sics] number_codes/2: bug()".
+   # "[ISO-sics] number_codes/2".
 numbercodes_test20(A) :- number_codes(A, "0'\\n").
 
 % TODO:[JF] fix
