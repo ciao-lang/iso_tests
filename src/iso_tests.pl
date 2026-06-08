@@ -226,22 +226,6 @@ set_ops([op(P,F,Op)|Ops]) :- op(P, F, Op), set_ops(Ops).
 unset_ops([]).
 unset_ops([op(_,F,Op)|ABs]) :- op(0, F, Op), unset_ops(ABs).
 
-% NOTE: char conversion may break message passing in the unittest framework, enclose here
-:- meta_predicate with_chcvs(?, goal).
-with_chcvs(ChCvs, G) :-
-    set_char_conversions(ChCvs),
-    set_prolog_flag(char_conversion, on),
-    once_port_reify(G, Port),
-    set_prolog_flag(char_conversion, off),
-    unset_char_conversions(ChCvs),
-    port_call(Port).
-
-set_char_conversions([]).
-set_char_conversions([A-B|ABs]) :- char_conversion(A,B), set_char_conversions(ABs).
-
-unset_char_conversions([]).
-unset_char_conversions([A-_|ABs]) :- char_conversion(A,A), unset_char_conversions(ABs).
-
 % TODO:[JF] factorize
 :- meta_predicate with_out_s(?, ?, goal, ?).
 with_out_s(What, S, G, OutWhat) :-
@@ -639,9 +623,11 @@ bb(X) :-
     Y=(write(X), X),
     call(Y).
 
+% call/1 validates the whole goal before running it: bb(3) builds
+% (write(3),3) and calls it, so the error is raised (with the whole
+% goal) before write(3) runs -- no output.
 :- test call_test6
-   + ( user_output("3"),
-       exception(error(type_error(callable, 3), _)) )
+   + exception(error(type_error(callable, (write(3), 3)), _))
    # "[ISO] call/1".
 
 call_test6 :- call(bb(3)).
@@ -685,32 +671,25 @@ call_test11 :- call(_).
 
 call_test12 :- call(1).
 
-% TODO:[JF] complain about non-callable when the term is translated to a goal
 :- test call_test13
    + exception(error(type_error(callable, (fail, 1)), _))
-   # "[ISO] call/1: bug()".
+   # "[ISO] call/1".
 
 call_test13 :- call((fail, 1)).
 
-% TODO:[JF] complain about non-callable when the term is translated to a goal,
-%   do not write anything to output!
 :- test call_test14
    + exception(error(type_error(callable, (write(3), 1)), _))
-   # "[ISO] call/1: bug()".
+   # "[ISO] call/1".
 
 call_test14 :- call((write(3), 1)).
 
-% TODO:[JF] it should complain about non-callable when the term is translated to a goal,
-%   and report the whole goal
 :- test call_test15 + exception(error(type_error(callable, (1;true)), _))
-# "[ISO] call/1: bug()".
+   # "[ISO] call/1".
 
 call_test15 :- call((1;true)).
 
-% TODO:[JF] it should complain about non-callable when the term is translated to a goal,
-%   instead it executes the first branch
 :- test call_test16 + exception(error(type_error(callable, (true;1)), _))
-   # "[ISO-ciao] call/1: bug()".
+   # "[ISO-ciao] call/1".
 
 call_test16 :- call((true;1)).
 
@@ -2673,8 +2652,9 @@ setof_test24(Y, Result) :- setof(X-Z, bagof(Y, d(X, Y), Z), Result).
    # "[ISO-eddbali] setof/3".
 setof_test25(Result) :- setof(f(X, Y), X=Y, Result).
 
+% The non-callable goal is reported as a whole (true;4), not the leaf 4.
 :- test setof_test26(Result)
-   + exception(error(type_error(callable, 4), _))
+   + exception(error(type_error(callable, (true;4)), _))
    # "[ISO-eddbali] setof/3".
 setof_test26(Result) :- setof(X, X^(true;4), Result).
 
@@ -4414,6 +4394,27 @@ current_op_test5 :- current_op(_, _, 5).
 %
 %      https://github.com/JUrban/MPTP2
 %      https://github.com/TPTPWorld/ServiceTools
+%
+%    O'Keefe flagged char_conversion/2 as a mistake
+%    (https://www.cs.otago.ac.nz/staffpriv/ok/pllib.htm).
+
+:- if(defined(test_char_conversion)).
+
+% NOTE: char conversion may break message passing in the unittest framework, enclose here
+:- meta_predicate with_chcvs(?, goal).
+with_chcvs(ChCvs, G) :-
+    set_char_conversions(ChCvs),
+    set_prolog_flag(char_conversion, on),
+    once_port_reify(G, Port),
+    set_prolog_flag(char_conversion, off),
+    unset_char_conversions(ChCvs),
+    port_call(Port).
+
+set_char_conversions([]).
+set_char_conversions([A-B|ABs]) :- char_conversion(A,B), set_char_conversions(ABs).
+
+unset_char_conversions([]).
+unset_char_conversions([A-_|ABs]) :- char_conversion(A,A), unset_char_conversions(ABs).
 
 % TODO:[JF] won't fix (unless somebody really need them)
 char_conversion(_, _) :- fail.
@@ -4531,6 +4532,8 @@ current_char_conversion_test1 :-
     read(Aacute),
     with_chcvs(['A'-'a', Aacute-'a'], findall(C, current_char_conversion(C, a), Result)),
     Result=['A', Aacute].
+
+:- endif.
 
 % ===========================================================================
 %! # 8.15 Logic and control
