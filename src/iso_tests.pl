@@ -634,7 +634,7 @@ call_test6 :- call(bb(3)).
 
 % TODO:[JF] set the scope of cut when the term is translated to a goal
 :- test call_test7(Result) => (Result=[[1, !]])
-   # "[ISO] call/1: bug()".
+   # "[ISO] call/1".
 
 call_test7(Result) :- findall([X, Z], (Z= !, call((Z= !, aa(X), Z))), Result).
 
@@ -741,12 +741,10 @@ cut_test8 :- twice(X), call(X), write('Forwards '), fail.
 
 cut_test9 :- goal(X), call(X), write('Forwards '), fail.
 
-% TODO:[JF] ! is illegal in \+ or if-parts of ->; uncomment when fixed
-:- test cut_test10 
+:- test cut_test10
    + (user_output("C Forwards Moss Forwards "),fails)
-   # "[ISO] cut: bug()".
-% cut_test10 :- twice(_), (\+(\+(!))), write('Forwards '), fail.
-cut_test10 :- throw(bug).
+   # "[ISO] cut".
+cut_test10 :- twice(_), (\+(\+(!))), write('Forwards '), fail.
 
 :- test cut_test11 + (user_output("C Forwards Moss Forwards "), fails)
    # "[ISO] cut".
@@ -758,9 +756,11 @@ cut_test11 :- twice(_), once(!), write('Forwards '), fail.
 
 cut_test12 :- twice(_), call(!), write('Forwards '), fail.
 
-% TODO:[JF] ! illegal in -> part ; reimplement without findall/3 when fixed
+% The ! in the if-condition is local (cuts member's choicepoints only),
+% so X=2 is unreachable and the result is [b]. (Uses findall/3 so the
+% goal is metacalled; a ! in a compiled ->-condition is still rejected.)
 :- test cut_test13 + not_fails
-   # "[ISO-ciao] cut: bug()".
+   # "[ISO-ciao] cut".
 cut_test13 :-
     findall(Y, ( member(X,[1,2]), !, X=2 -> Y=a ; Y=b ), Ys),
     Ys = [b].
@@ -897,13 +897,11 @@ ifthenelse_test7(Result) :-
 
 ifthenelse_test8(X) :- ';'('->'(';'(X=1, X=2), true), true).
 
-% TODO:[JF] ! is illegal in \+ or if-parts of ->; uncomment when fixed
 :- test ifthenelse_test9
    + not_fails
    # "[ISO] if-then-else".
 
-% ifthenelse_test9 :- ';'('->'(','(!, fail), true), true).
-ifthenelse_test9 :- throw(bug).
+ifthenelse_test9 :- ';'('->'(','(!, fail), true), true).
 
 % ---------------------------------------------------------------------------
 %! ## 7.8.9 catch/3 ISOcore#p52
