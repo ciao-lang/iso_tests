@@ -484,7 +484,7 @@ text_def(dq_ex_2, [
 :- test doublequoted_test1 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_1)), Prev)), cleanup(und(Prev)) )
-   # "[ISO] syntax: double quotes: bug()".
+   # "[ISO] syntax: double quotes".
 
 doublequoted_test1 :-
     with_pflag(double_quotes, chars, (read(Goal), call(Goal))).
@@ -492,7 +492,7 @@ doublequoted_test1 :-
 :- test doublequoted_test2 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_1)), Prev)), cleanup(und(Prev)) )
-   # "[ISO] syntax: double quotes: bug()".
+   # "[ISO] syntax: double quotes".
 
 doublequoted_test2 :-
     with_pflag(double_quotes, codes, (read(Goal), call(Goal))).
@@ -500,7 +500,7 @@ doublequoted_test2 :-
 :- test doublequoted_test3 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_1)), Prev)), cleanup(und(Prev)) )
-   # "[ISO] syntax: double quotes: bug()".
+   # "[ISO] syntax: double quotes".
 
 doublequoted_test3 :-
     with_pflag(double_quotes, atom, (read(Goal), call(Goal))).
@@ -508,7 +508,7 @@ doublequoted_test3 :-
 :- test doublequoted_test4 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_2)), Prev)), cleanup(und(Prev)) )
-   # "[ISO] syntax: double quotes: bug()".
+   # "[ISO] syntax: double quotes".
 
 doublequoted_test4 :-
     with_pflag(double_quotes, chars, (read(Goal), call(Goal))).
@@ -516,7 +516,7 @@ doublequoted_test4 :-
 :- test doublequoted_test5 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_2)), Prev)), cleanup(und(Prev)) )
-   # "[ISO] syntax: double quotes: bug()".
+   # "[ISO] syntax: double quotes".
 
 doublequoted_test5 :-
     with_pflag(double_quotes, codes, (read(Goal), call(Goal))).
@@ -524,7 +524,7 @@ doublequoted_test5 :-
 :- test doublequoted_test6 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_2)), Prev)), cleanup(und(Prev)) )
-   # "[ISO] syntax: double quotes: bug()".
+   # "[ISO] syntax: double quotes".
 
 doublequoted_test6 :-
     with_pflag(double_quotes, atom, (read(Goal), call(Goal))).
@@ -532,7 +532,7 @@ doublequoted_test6 :-
 :- test doublequoted_test7 +
    ( not_fails,
      setup(w_in(txt('"jim".'), Prev)), cleanup(und(Prev)) )
-   # "[ISO-sics] syntax: double quotes: bug()".
+   # "[ISO-sics] syntax: double quotes".
 
 doublequoted_test7 :-
     with_pflag(double_quotes, chars, (read(X), atom_chars('jim', X))).
@@ -540,7 +540,7 @@ doublequoted_test7 :-
 :- test doublequoted_test8 +
    ( not_fails,
      setup(w_in(txt('"jim".'), Prev)), cleanup(und(Prev)) )
-   # "[ISO-sics] syntax: double quotes: bug()".
+   # "[ISO-sics] syntax: double quotes".
 
 doublequoted_test8 :-
     with_pflag(double_quotes, codes, (read(X), atom_codes('jim', X))).
@@ -548,7 +548,7 @@ doublequoted_test8 :-
 :- test doublequoted_test9 +
    ( not_fails,
      setup(w_in(txt('"jim".'), Prev)), cleanup(und(Prev)) )
-   # "[ISO-sics] syntax: double quotes: bug()".
+   # "[ISO-sics] syntax: double quotes".
 
 doublequoted_test9 :-
     with_pflag(double_quotes, atom, (read(X), 'jim' == X)).
@@ -556,7 +556,7 @@ doublequoted_test9 :-
 :- test doublequoted_test10 +
    ( not_fails,
      setup(w_in(txt('"".'), Prev)), cleanup(und(Prev)) )
-   # "[ISO-sics] syntax: double quotes: bug()".
+   # "[ISO-sics] syntax: double quotes".
 
 doublequoted_test10 :-
     with_pflag(double_quotes, chars, (read(X), atom_chars('', X))).
@@ -564,7 +564,7 @@ doublequoted_test10 :-
 :- test doublequoted_test11 +
    ( not_fails,
      setup(w_in(txt('"".'), Prev)), cleanup(und(Prev)) )
-   # "[ISO-sics] syntax: double quotes: bug()".
+   # "[ISO-sics] syntax: double quotes".
 
 doublequoted_test11 :-
     with_pflag(double_quotes, codes, (read(X), atom_codes('', X))).
@@ -572,7 +572,7 @@ doublequoted_test11 :-
 :- test doublequoted_test12 +
    ( not_fails,
      setup(w_in(txt('"".'), Prev)), cleanup(und(Prev)) )
-   # "[ISO-sics] syntax: double quotes: bug()".
+   # "[ISO-sics] syntax: double quotes".
 
 doublequoted_test12 :-
     with_pflag(double_quotes, atom, (read(X), '' == X)).
