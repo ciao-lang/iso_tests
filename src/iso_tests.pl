@@ -6251,14 +6251,36 @@ sqrt_test6(S) :- S is sqrt(foo).
 % ---------------------------------------------------------------------------
 %! ## 9.3.8 arith max/2 ISO:cor2#p20
 
-% NOTE: Current issues in Ciao:
-%
-%  - some tests from ISO:cor2 are missing
-
 :- test eval_test63(S) => (S=(3)) + no_exception
    # "[ISO:cor2] arith max/2".
 
 eval_test63(S) :- S is max(2, 3).
+
+% max/2 compares the values and returns the larger argument, keeping its
+% type. Here the larger value is the integer 3, but ISO also accepts the
+% float 3.0 (a float operand is present).
+:- test eval_test63b(S) => (S=(3) ; S=(3.0)) + no_exception
+   # "[ISO:cor2] arith max/2".
+
+eval_test63b(S) :- S is max(2.0, 3).
+
+% The larger value is the float 3.0 (unambiguous).
+:- test eval_test63c(S) => (S=(3.0)) + no_exception
+   # "[ISO:cor2] arith max/2".
+
+eval_test63c(S) :- S is max(2, 3.0).
+
+% On equal values of mixed type max/2 returns the float (independent of
+% argument order); ISO also accepts the integer (0 or 0.0).
+:- test eval_test63d(S) => (S=(0) ; S=(0.0)) + no_exception
+   # "[ISO:cor2] arith max/2".
+
+eval_test63d(S) :- S is max(0, 0.0).
+
+:- test eval_test63e(S) => (S=(0.0) ; S=(0)) + no_exception
+   # "[ISO:cor2] arith max/2".
+
+eval_test63e(S) :- S is max(0.0, 0).
 
 :- test eval_test64(S) + exception(error(instantiation_error, _))
    # "[ISO:cor2] arith max/2".
@@ -6274,18 +6296,40 @@ eval_test65(S) :- S is max(3,foo).
 % ---------------------------------------------------------------------------
 %! ## 9.3.9 arith min/2 ISO:cor2#p21
 
-% NOTE: Current issues in Ciao:
-%
-%  - some tests from ISO:cor2 are missing
-
 :- test eval_test66(S) => (S=(2)) + no_exception
-   # "[ISO:core] arith min/2".
+   # "[ISO:cor2] arith min/2".
 
 eval_test66(S) :- S is min(2, 3).
 
+% min/2 compares the values and returns the smaller argument, keeping its
+% type. Here the smaller value is the integer 2, but ISO also accepts the
+% float 2.0 (a float operand is present).
+:- test eval_test66b(S) => (S=(2) ; S=(2.0)) + no_exception
+   # "[ISO:cor2] arith min/2".
+
+eval_test66b(S) :- S is min(2, 3.0).
+
+% The smaller value is the float 2.0 (unambiguous).
+:- test eval_test66c(S) => (S=(2.0)) + no_exception
+   # "[ISO:cor2] arith min/2".
+
+eval_test66c(S) :- S is min(2.0, 3).
+
+% On equal values of mixed type min/2 returns the float (independent of
+% argument order); ISO also accepts the integer (0 or 0.0).
+:- test eval_test66d(S) => (S=(0.0) ; S=(0)) + no_exception
+   # "[ISO:cor2] arith min/2".
+
+eval_test66d(S) :- S is min(0, 0.0).
+
+:- test eval_test66e(S) => (S=(0) ; S=(0.0)) + no_exception
+   # "[ISO:cor2] arith min/2".
+
+eval_test66e(S) :- S is min(0.0, 0).
+
 :- test eval_test67(S)
    + exception(error(instantiation_error, _))
-   # "[ISO:core] arith min/2".
+   # "[ISO:cor2] arith min/2".
 
 eval_test67(S) :- S is min(_N,3).
 
@@ -6298,14 +6342,95 @@ eval_test68(S) :- S is min(3,foo).
 % ---------------------------------------------------------------------------
 %! ## 9.3.10 arith (^)/2 ISO:cor2#p22
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
-
-:- test eval_test69(S) + not_fails
+:- test eval_test69(S) => (S=(27)) + no_exception
    # "[ISO:cor2] arith ^/2".
 
 eval_test69(S) :- S is 3^3.
+
+:- test eval_test69b(S) => (S=(1)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69b(S) :- S is 0^0.
+
+% A float operand gives a float result.
+:- test eval_test69c(S) => (S=(3.0)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69c(S) :- S is 3^1.0.
+
+:- test eval_test69d(S) => (S=(134217728)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69d(S) :- S is 2^27.
+
+% (^)/2 is right-associative (xfy): 2^3^3 = 2^(3^3) = 2^27.
+:- test eval_test69e(S) => (S=(134217728)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69e(S) :- S is 2^3^3.
+
+% An integer base other than -1, 0 or 1 raised to a negative integer
+% exponent has no integer result, so a float base is required.
+:- test eval_test69f(S)
+   + exception(error(type_error(float, 2), _))
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69f(S) :- S is 2^(-1).
+
+:- test eval_test69g(S) => (S=(1)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69g(S) :- S is 1^(-1).
+
+:- test eval_test69h(S) => (S=(-1)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69h(S) :- S is (-1)^(-1).
+
+% 0 raised to a negative exponent is a zero divisor (as in 1//0).
+:- test eval_test69i(S)
+   + exception(error(evaluation_error(zero_divisor), _))
+   # "[ISO:ciao] arith ^/2".
+
+eval_test69i(S) :- S is 0^(-1).
+
+% A float base gives a float result.
+:- test eval_test69j(S) => (S=(0.5)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69j(S) :- S is 2.0^(-1).
+
+% A float exponent gives a float result (here approx 0.353553).
+:- test eval_test69k(S) => (float(S)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69k(S) :- S is 2^ -1.5.
+
+% An integer base (other than -1, 0, 1) raised to a huge (bignum)
+% exponent would not be representable, so a resource error is raised
+% (as for an oversized bit shift, e.g. 1 << (2^63)).
+:- test eval_test69l(S)
+   + exception(error(resource_error(heap), _))
+   # "[ISO:ciao] arith ^/2".
+
+eval_test69l(S) :- S is 2^(2^60).
+
+% 1, 0 and -1 raised to a bignum exponent still have small integer
+% results (parity of the exponent decides the sign for -1).
+:- test eval_test69m(S) => (S=(1)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69m(S) :- S is 1^(2^60).
+
+:- test eval_test69n(S) => (S=(1)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69n(S) :- S is (-1)^(2^60).      % even exponent
+
+:- test eval_test69o(S) => (S=(-1)) + no_exception
+   # "[ISO:cor2] arith ^/2".
+
+eval_test69o(S) :- S is (-1)^(2^60+1).    % odd exponent
 
 % ---------------------------------------------------------------------------
 %! ## 9.3.11 arith asin/1 ISO:cor2#p24
