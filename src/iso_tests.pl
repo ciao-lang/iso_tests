@@ -5547,11 +5547,12 @@ setpflag_test3 :- set_prolog_flag(5, decimals).
    # "[ISO:core] set_prolog_flag/2".
 setpflag_test4 :- set_prolog_flag(date, 'July 1988').
 
-% Ciao has no `debug' prolog flag: debugging is controlled by the
-% predicates debug/0, trace/0, notrace/0 (see library(debugger)).
+% The `debug' flag is defined for ISO conformance only; it does not
+% enable debugging (controlled by debug/0, trace/0, notrace/0). Only the
+% ISO values on/off are accepted, so `trace' is a domain error.
 :- test setpflag_test5
    + exception(error(domain_error(flag_value, debug+trace), _))
-   # "[ISO:core] set_prolog_flag/2: bug()".
+   # "[ISO:core] set_prolog_flag/2".
 setpflag_test5 :- set_prolog_flag(debug, trace).
 
 :- test setpflag_test6
@@ -5567,11 +5568,11 @@ setpflag_test6 :- set_prolog_flag(max_arity, 40).
 %  - some tests depend on unimplemented flags
 %  - instantiation, type or domain errors
 
-% Ciao has no `debug' prolog flag: debugging is controlled by the
-% predicates debug/0, trace/0, notrace/0 (see library(debugger)).
+% The `debug' flag is defined for ISO conformance only; it does not
+% enable debugging (controlled by debug/0, trace/0, notrace/0).
 :- test currentflag_test1
    + not_fails
-   # "[ISO:core] current_prolog_flag/2: bug()".
+   # "[ISO:core] current_prolog_flag/2".
 currentflag_test1 :- current_prolog_flag(debug, off).
 
 % Note: max_arity is processor-defined (ISO 7.11.2.3): its value is
@@ -5605,12 +5606,12 @@ currentflag_test4 :-
 currentflag_test5 :-
     with_pflag(unknown, warning, current_prolog_flag(unknown, error)).
 
-% Ciao has no `debug' prolog flag: debugging is controlled by the
-% predicates debug/0, trace/0, notrace/0 (see library(debugger)).
+% The `debug' flag is defined for ISO conformance only; it does not
+% enable debugging (controlled by debug/0, trace/0, notrace/0).
 :- test currentflag_test6(V)
    => (V = off)
    + not_fails
-   # "[ISO:eddbali] current_prolog_flag/2: bug()".
+   # "[ISO:eddbali] current_prolog_flag/2".
 currentflag_test6(V) :- current_prolog_flag(debug, V).
 
 :- test currentflag_test7
