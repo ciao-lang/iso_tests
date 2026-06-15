@@ -29,10 +29,15 @@ To run specific tests you can use test filters. For example:
 
 ## Status
 
-This is the current status of running the test suite:
+This is the current status of running the test suite. It runs in two
+phases: the ISO conformance tests (`[ISO]`/`[Ciao]`, which should all
+pass) and the ISO divergence tests (`[XFAIL-ISO]`, intentional deviations
+that are expected to fail).
 ```
-Note: {Total:
-Passed: 1011 (97.40%) Failed: 27 (2.60%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 1038 Run-Time Errors: 27
-}
+   running ISO conformance tests
+Passed: 1061 (99.44%) Failed: 6 (0.56%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 1067 Run-Time Errors: 6
+
+   running ISO divergence tests (XFAIL-ISO)
+Passed: 0 (0.00%) Failed: 10 (100.00%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 10 Run-Time Errors: 10
 ```
 

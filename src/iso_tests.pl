@@ -40,7 +40,7 @@ as follows:
 % TODO:[JF] wrong utf8 support sends corrupted data, which breaks unit
 %   tests runnersending, uncomment the following line when fixed:
 
-% :- compilation_fact(fixed_utf8).
+:- compilation_fact(fixed_utf8).
 
 % ---------------------------------------------------------------------------
 %! # Auxiliary predicates (mostly for IO)
@@ -5166,13 +5166,26 @@ atomcodes_test12(L) :- atom_codes('Pécs',L).
 
 atomcodes_test13(A) :- atom_codes(A,[0'P,0'é,0'c,0's]).
 
-% TODO:[JF] missing atomcodes_test14 (max_char_code)
-% TODO:[JF] missing atomcodes_test15 (max_char_code)
+% max_char_code (0x10FFFF, the maximum Unicode code point) is a valid
+% character code; the atom it builds is one code point long.
+:- test atomcodes_test14(L) => (L=1) + no_exception
+   # "[ISO:sics] atom_codes/2".
 
-% TODO:[JF] fix type error
-:- test atomcodes_test16
+atomcodes_test14(L) :- atom_codes(A, [0x10FFFF]), atom_length(A, L).
+
+% A code beyond max_char_code is an integer but not a character code.
+:- test atomcodes_test15
    + exception(error(representation_error(character_code), _))
-   # "[ISO:sics] atom_codes/2: bug()".
+   # "[ISO:sics] atom_codes/2".
+
+atomcodes_test15 :- atom_codes(_A, [0x110000]).
+
+% [a,b,c] are atoms, not integers, so ISO requires type_error(integer,_);
+% representation_error(character_code) is only for an integer that is not
+% a valid character code (see atomcodes_test15).
+:- test atomcodes_test16
+   + exception(error(type_error(integer, a), _))
+   # "[ISO:sics] atom_codes/2".
 
 atomcodes_test16 :- atom_codes(_A, [a, b, c]).
 
