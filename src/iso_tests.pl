@@ -5818,14 +5818,14 @@ eval_test27(S) :- S is '/'(77, _N).
 
 eval_test28(S) :- S is '/'(foo, 77).
 
-% TODO:[JF] we support dividing 0.Inf
+% NOTE: ISO divergence
+%   S = 0.Inf (Ciao)
 :- test eval_test29(S)
    + exception(error(evaluation_error(zero_divisor), _))
    # "[XFAIL-ISO:sics] arith '/'/2".
 
 eval_test29(S) :- S is '/'(3, 0).
 
-% TODO:[JF] we support dividing 0.Inf
 :- test eval_test29b(S)
    + exception(error(evaluation_error(zero_divisor), _))
    # "[ISO:ciao] arith '//'/2".
@@ -6182,12 +6182,10 @@ log_test2(S) :- S is log(2.71828).
 
 log_test3(S) :- S is log(_N).
 
-% TODO:[JF] different behavior since we support 0.Inf; customize with a flag?
-% TODO: what other prologs do?
-%   evaluation_error(undefined)
-%   evaluation_error(float_overflow)
-%   S = -inf (gprolog)
+% NOTE: ISO divergence
 %   S = -0.Inf (ciao)
+%   S = -inf (gprolog)
+%   evaluation_error(float_overflow) (SWI)
 :- test log_test4(S)
    + exception(error(evaluation_error(undefined), _))
    # "[XFAIL-ISO:core] arith log/2".
@@ -6200,7 +6198,10 @@ log_test4(S) :- S is log(0).
 
 log_test5(S) :- S is log(foo).
 
-% TODO:[JF] same as log_test4
+% NOTE: ISO divergence
+%   S = -0.Inf (ciao)
+%   S = -inf (gprolog)
+%   evaluation_error(float_overflow) (SWI)
 :- test log_test6(S)
    + exception(error(evaluation_error(undefined), _))
    # "[XFAIL-ISO:core] arith log/1".
@@ -6231,9 +6232,7 @@ sqrt_test3(X, S) :- S is sqrt(X).
 
 sqrt_test4(S) :- S is sqrt(_N).
 
-% TODO:[JF] different behavior since we support 0.Nan; customize with a flag?
-% TODO: what other prologs do?
-%   evaluation_error(undefined)
+% NOTE: ISO divergence
 %   S = nan (gprolog)
 %   S = 0.Nan (ciao)
 :- test sqrt_test5(S)
@@ -6433,61 +6432,100 @@ eval_test69n(S) :- S is (-1)^(2^60).      % even exponent
 eval_test69o(S) :- S is (-1)^(2^60+1).    % odd exponent
 
 % ---------------------------------------------------------------------------
-%! ## 9.3.11 arith asin/1 ISO:cor2#p24
+%! ## 9.3.11 arith asin/1 ISO:core#p121
+% TODO: verify 1995 page number (estimated from neighbouring functions)
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
-
-:- test eval_test70(S) + not_fails
-   # "[ISO:cor2] arith asin/1".
+:- test eval_test70(S) => (near(S, 0.0, 0.000001)) + no_exception
+   # "[ISO:core] arith asin/1".
 
 eval_test70(S) :- S is asin(0).
 
+:- test eval_test70b(S) => (near(S, 0.5235988, 0.000001)) + no_exception
+   # "[ISO:core] arith asin/1".
+
+eval_test70b(S) :- S is asin(0.5).
+
+% asin(1) = pi/2, so 2*asin(1) is approx pi.
+:- test eval_test70c(S) => (near(S, 3.1415927, 0.000001)) + no_exception
+   # "[ISO:core] arith asin/1".
+
+eval_test70c(S) :- S is 2*asin(1).
+
+% Domain is |x| =< 1; ISO requires evaluation_error(undefined). Ciao
+% currently returns 0.Nan (as for log(0), sqrt(-1)); disposition pending.
+:- test eval_test70d(S)
+   + exception(error(evaluation_error(undefined), _))
+   # "[XFAIL-ISO:core] arith asin/1".
+
+eval_test70d(S) :- S is asin(2).
+
 % ---------------------------------------------------------------------------
-%! ## 9.3.12 arith acos/1 ISO:cor2#p24
+%! ## 9.3.12 arith acos/1 ISO:core#p121
+% TODO: verify 1995 page number (estimated from neighbouring functions)
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
+:- test eval_test71(S) => (near(S, 1.5707963, 0.000001)) + no_exception
+   # "[ISO:core] arith acos/1".
 
-:- test eval_test71(S) + not_fails
-   # "[ISO:cor2] arith acos/1".
+eval_test71(S) :- S is acos(0).               % pi/2
 
-eval_test71(S) :- S is acos(0).
+:- test eval_test71b(S) => (near(S, 3.1415927, 0.000001)) + no_exception
+   # "[ISO:core] arith acos/1".
+
+eval_test71b(S) :- S is acos(-1).
+
+:- test eval_test71c(S) => (near(S, 1.0471976, 0.000001)) + no_exception
+   # "[ISO:core] arith acos/1".
+
+eval_test71c(S) :- S is acos(0.5).
+
+% Domain is |x| =< 1; ISO requires evaluation_error(undefined). Ciao
+% currently returns 0.Nan (as for log(0), sqrt(-1)); disposition pending.
+:- test eval_test71d(S)
+   + exception(error(evaluation_error(undefined), _))
+   # "[XFAIL-ISO:core] arith acos/1".
+
+eval_test71d(S) :- S is acos(1.5).
 
 % ---------------------------------------------------------------------------
-%! ## 9.3.13 arith atan2/2 ISO:cor2#p25
+%! ## 9.3.13 arith atan2/2 ISO:core#p121
+% TODO: verify 1995 page number (estimated from neighbouring functions)
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
+:- test eval_test72b(S) => (near(S, 1.5707963, 0.000001)) + no_exception
+   # "[ISO:core] arith atan2/2".
 
-:- test eval_test72(S) + not_fails
-   # "[ISO:cor2] arith atan2/1".
+eval_test72b(S) :- S is atan2(1, 0).          % pi/2
+
+:- test eval_test72c(S) => (near(S, 3.1415927, 0.000001)) + no_exception
+   # "[ISO:core] arith atan2/2".
+
+eval_test72c(S) :- S is atan2(0, -1).
+
+% atan2(0,0) is undefined; ISO requires evaluation_error(undefined). Ciao
+% currently returns 0.0 (as for log(0), sqrt(-1)); disposition pending.
+:- test eval_test72(S)
+   + exception(error(evaluation_error(undefined), _))
+   # "[XFAIL-ISO:core] arith atan2/2".
 
 eval_test72(S) :- S is atan2(0,0).
 
 % ---------------------------------------------------------------------------
-%! ## 9.3.14 arith tan/1 ISO:cor2#p26
+%! ## 9.3.14 arith tan/1 ISO:core#p121
+% TODO: verify 1995 page number (estimated from neighbouring functions)
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
-
-:- test eval_test73(S) + not_fails
-   # "[ISO:cor2] arith tan/1".
+:- test eval_test73(S) => (near(S, 0.0, 0.000001)) + no_exception
+   # "[ISO:core] arith tan/1".
 
 eval_test73(S) :- S is tan(0).
+
+:- test eval_test73b(S) => (near(S, 0.5463025, 0.000001)) + no_exception
+   # "[ISO:core] arith tan/1".
+
+eval_test73b(S) :- S is tan(0.5).             % approx 0.5463
 
 % ---------------------------------------------------------------------------
 %! ## 9.3.15 arith pi/0 ISO:cor2#p26
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
-
-:- test eval_test74(S) + not_fails
+:- test eval_test74(S) => (near(S, 3.1415927, 0.000001)) + no_exception
    # "[ISO:cor2] arith pi/0".
 
 eval_test74(S) :- S is pi.
@@ -6679,16 +6717,43 @@ bit_not_test5(S) :- S is '\\'(2.5).
 bit_not_test6(S) :- S is '\\'(2.5).
 
 % ---------------------------------------------------------------------------
-%! ## 9.4.6 arith xor/2 ISO:cor2#p27
+%! ## 9.4.6 arith xor/2 ISO:core#p124
+% TODO: verify 1995 page number (estimated from neighbouring functions)
 
-% NOTE: Current issues in Ciao:
-%
-%  - tests from ISO:cor2 are missing
-
-:- test xor_test1(S) + not_fails
-   # "[ISO:cor2] arith xor/2".
+:- test xor_test1(S) => (S=(0)) + no_exception
+   # "[ISO:core] arith xor/2".
 
 xor_test1(S) :- S is xor(0,0).
+
+:- test xor_test2(S) => (S=(6)) + no_exception
+   # "[ISO:core] arith xor/2".
+
+xor_test2(S) :- S is xor(10, 12).
+
+:- test xor_test3(S) => (S=(130)) + no_exception
+   # "[ISO:core] arith xor/2".
+
+xor_test3(S) :- S is xor(125, 255).
+
+% xor(-10, 12) = -6 only under a two's-complement representation of
+% negative integers, which ISO does not mandate; Ciao gives -6.
+:- test xor_test4(S) => (S=(-6)) + no_exception
+   # "[ISO:ciao] arith xor/2".
+
+xor_test4(S) :- S is xor(-10, 12).
+
+% Both arguments must be integers.
+:- test xor_test5(S)
+   + exception(error(type_error(integer, 1.0), _))
+   # "[ISO:core] arith xor/2".
+
+xor_test5(S) :- S is xor(1.0, 2).
+
+:- test xor_test6(S)
+   + exception(error(type_error(integer, 2.0), _))
+   # "[ISO:core] arith xor/2".
+
+xor_test6(S) :- S is xor(1, 2.0).
 
 % ===========================================================================
 %! # 9.x Unbounded arithmetic
