@@ -2763,10 +2763,6 @@ setinput_test5(S) :- set_input(S).
 % ---------------------------------------------------------------------------
 %! ## 8.11.4 set_output/1 ISO:core#p87
 
-% NOTE: Current issues in Ciao:
-%
-%  - reposition(true) is not supported in open/4
-
 :- test setoutput_test1(S)
    + setup(curr_out(S))
    # "[ISO:sics] set_output/1".
@@ -2926,10 +2922,6 @@ open_test17 :- open('/dev/tty', read, _, [reposition(true)]).
 
 % ---------------------------------------------------------------------------
 %! ## 8.11.6 close/1, close/2 ISO:core#p88
-
-% NOTE: Current issues in Ciao:
-%
-%  - force(true) is not implemented in close/1
 
 :- test close_test1(S)
    + not_fails
@@ -4094,7 +4086,7 @@ read_test20(S) :-
     catch(get_code(S, _), _, fail), % (ignore errors here)
     read_term(S, _, []).
 
-% NOTE: it exceeds max arity in Ciao
+% NOTE: arity 256
 text_def(txt21, [
     'foo(\n',
     '1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,\n',
@@ -5236,11 +5228,6 @@ charcode_test9 :- char_code(_Str, -2).
 % ---------------------------------------------------------------------------
 %! ## 8.16.7 number_chars/2 ISO:core#p111
 
-% NOTE: Current issues in Ciao:
-%
-%  - number_chars/2 and number_codes/2 do not accept leading blanks
-%  - number_chars/2 and number_codes/2 do not parse hex, bin, oct numbers 
-
 :- test numberchars_test1(L) => (L=['3', '3'])
    # "[ISO:core] number_chars/2".
 numberchars_test1(L) :- number_chars(33, L).
@@ -5518,13 +5505,6 @@ numbercodes_extratest_6 :- number_codes('1', [0'1]).
 %! # 8.17 Implementation defined hooks
 %! ## 8.17.1 set_prolog_flag/2 ISO:core#p112
 
-% NOTE: Current issues in Ciao:
-%
-%  - 'debug' prolog flag is not implemented (off: turn off debugger,
-%    on: switch on debugger in trace mode, if it was turned off)
-%  - instantiation, type or domain errors
-%  - modify errors on read-only flags
-
 :- test setpflag_test1
    + not_fails
    # "[ISO:core] set_prolog_flag/2".
@@ -5562,11 +5542,6 @@ setpflag_test6 :- set_prolog_flag(max_arity, 40).
 
 % ---------------------------------------------------------------------------
 %! ## 8.17.2 current_prolog_flag/2 ISO:core#p113
-
-% NOTE: Current issues in Ciao:
-%
-%  - some tests depend on unimplemented flags
-%  - instantiation, type or domain errors
 
 % The `debug' flag is defined for ISO conformance only; it does not
 % enable debugging (controlled by debug/0, trace/0, notrace/0).
