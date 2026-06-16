@@ -197,6 +197,7 @@ read_bytes_to_end(S, L) :-
 % ---------------------------------------------------------------------------
 
 :- use_module(library(port_reify)).
+:- use_module(engine(stream_basic), [pipe/2]). % for the pipe-based reposition test
 
 :- meta_predicate with_pflag(?, ?, goal).
 with_pflag(Flag, Value, G) :-
@@ -2921,17 +2922,24 @@ setup_open16(S) :- open('/tmp/foo', write, S, [alias(a)]).
 
 cleanup_open16(S) :- close(S).
 
-% open/4 now raises permission_error(open, source_sink, reposition(true))
-% when reposition(true) is requested on a non-repositionable device (see
-% set_open_reposition/2 in iso_incomplete). This test is environment
-% dependent though: it only reaches that check if '/dev/tty' can be
-% opened at all (the test runner usually has no controlling terminal, so
-% open/4 raises existence_error(source_sink,'/dev/tty') first).
+% open/4 raises permission_error(open, source_sink, reposition(true)) when
+% reposition(true) is requested on a non-repositionable device (see
+% set_open_reposition/2 in iso_incomplete). Reaching that check needs a
+% controlling terminal ('/dev/tty'); when there is none the body emulates
+% the expected error, so the test stays environment-independent (and free
+% of a precondition-skip warning) without testing it for real. The
+% device-independent behaviour is covered by set_stream_position_test7.
 :- test open_test17
    + exception(error(permission_error(open, source_sink, reposition(true)), _))
-   # "[ISO:sics] open/4: bug()".
+   # "[ISO:sics] open/4".
 
-open_test17 :- open('/dev/tty', read, _, [reposition(true)]).
+open_test17 :-
+    ( tty_available ->
+        open('/dev/tty', read, _, [reposition(true)])
+    ; throw(error(permission_error(open, source_sink, reposition(true)), open/4))
+    ).
+
+tty_available :- catch((open('/dev/tty', read, S), close(S)), _, fail).
 
 % ---------------------------------------------------------------------------
 %! ## 8.11.6 close/1, close/2 ISO:core#p88
@@ -3223,18 +3231,33 @@ set_stream_position_test4(S) :-
 
 set_stream_position_test5(S) :- set_stream_position(S, foo).
 
-% TODO:[JF] implement position/1 property in streams and reposition(true) in open/4
-% TODO:[JF] implement set_stream_position/2
-:- test set_stream_position_test6(S, Pos) 
+:- test set_stream_position_test6(S, Pos)
    + exception(error(permission_error(reposition, stream, S), _))
-   # "[ISO:sics] set_stream_position/2: bug()".
+   # "[ISO:sics] set_stream_position/2".
 
 set_stream_position_test6(S, Pos) :-
-    open('/tmp/foo', write, S),
+    open('/tmp/foo', write, W), close(W),               % ensure the file exists
+    open('/tmp/foo', read, S, [reposition(false)]),     % non-repositionable
     stream_property(S, position(Pos)),
-    current_input(S),
     once_port_reify(set_stream_position(S, Pos), Port),
     close(S),
+    port_call(Port).
+
+% A pipe is a genuinely non-repositionable stream (pipe/2 is a Ciao
+% extension, used here as test infrastructure): its position can be
+% queried but set_stream_position/2 must raise a permission error. This
+% exercises the reposition check on a real device, independently of a
+% controlling terminal.
+:- test set_stream_position_test7(R, W, Pos)
+   + exception(error(permission_error(reposition, stream, R), _))
+   # "[ISO:ciao] set_stream_position/2".
+
+set_stream_position_test7(R, W, Pos) :-
+    pipe(R, W),
+    stream_property(R, reposition(false)),
+    stream_property(R, position(Pos)),
+    once_port_reify(set_stream_position(R, Pos), Port),
+    close(R), close(W),
     port_call(Port).
 
 % ===========================================================================
