@@ -26,6 +26,7 @@ for checking compliance of Ciao with the ISO Prolog standard using the
  - and the current status in Ciao:
    - nothing else: works as expected
    - `bug()`: The test fails but fixing it is feasible in Ciao.
+   - `bug(workaround)`: passes only via a workaround in the test itself (around a known Ciao limitation).
 
 The tests follow (when possible) the order specified in the ISO/IEC
 13211-1 document. Additionally, it contain references to the documents
@@ -36,11 +37,6 @@ as follows:
  - `ISO:cor2#pNNN` means *ISO/IEC 13211-1:1995 TECHNICAL CORRIGENDUM 2* page NNN
  - `ISO:cor3#pNNN` means *ISO/IEC 13211-1:1995 TECHNICAL CORRIGENDUM 3* page NNN
 ").
-
-% TODO:[JF] wrong utf8 support sends corrupted data, which breaks unit
-%   tests runnersending, uncomment the following line when fixed:
-
-:- compilation_fact(fixed_utf8).
 
 % ---------------------------------------------------------------------------
 %! # Auxiliary predicates (mostly for IO)
@@ -469,7 +465,6 @@ text_def(dq_ex_2, [
 '; current_prolog_flag(double_quotes, atom), \'\' == ""',
 ').']).
 
-% TODO:[JF] atom_chars(X, [108]) should report error(type_error(character,108),atom_chars/2).
 :- test doublequoted_test1 +
    ( not_fails,
      setup(w_in(txt(def(dq_ex_1)), Prev)), cleanup(und(Prev)) )
@@ -2069,7 +2064,7 @@ asserta_test2 :- asserta((p_asserta2__legs(A, 4) :- animal(A))).
 
 % TODO:[JF] since predicate does not exist, it is made dynamic
 :- test asserta_test3
-   # "[ISO:core] asserta/1: bug()".
+   # "[ISO:core] asserta/1: bug(workaround)".
 asserta_test3 :- C = (p_asserta3__foo(A) :- A, call(A)), asserta(C). % TODO:[JF] tmp var to avoid static error
 
 :- test asserta_test4 + exception(error(instantiation_error, _))
@@ -2120,7 +2115,7 @@ assertz_test2 :- assertz((p_assertz2__legs(B, 2) :- bird(B))).
 
 % TODO:[JF] missing check that predicate is modified
 :- test assertz_test3
-   # "[ISO:core] assertz/1: bug()".
+   # "[ISO:core] assertz/1: bug(workaround)".
 assertz_test3 :- C = (p_assertz3__foo(X) :- X -> call(X)), assertz(C). % TODO:[JF] tmp var to avoid static error
 
 :- test assertz_test4 + exception(error(instantiation_error, _))
@@ -2228,7 +2223,7 @@ retract_test6(Result) :-
 
 % TODO:[JF] missing check that predicate is modified
 :- test retract_test7(A)
-   # "[ISO:core] retract/1: bug()".
+   # "[ISO:core] retract/1: bug(workaround)".
 retract_test7(A) :- retract((p_retract7__foo(A) :- A, call(A))). % TODO:[JF] this creates a cyclic term! A=call(A)
 
 % TODO:[JF] missing check that predicate is modified
@@ -4609,11 +4604,6 @@ repeat_test2 :- repeat, !, fail.
 % ===========================================================================
 %! # 8.16 Atomic term processing
 
-% NOTE: Current issues in Ciao:
-%
-%  - Code and chars are still based on bytes rather than code points,
-%    See `compilation_fact(fixed_utf8)`.
-
 % ---------------------------------------------------------------------------
 %! ## 8.16.1 atom_length/2 ISO:core#p106
 
@@ -4662,10 +4652,9 @@ atomlength_test7 :- atom_length(atom, '4').
 
 atomlength_test8 :- atom_length(atom, -4).
 
-% TODO:[JF] requires utf8 codes
 :- test atomlength_test9(L) => (L=11)
    + not_fails
-   # "[ISO:sics] atom_length/2: bug()".
+   # "[ISO:sics] atom_length/2".
 atomlength_test9(L) :- atom_length('Bartók Béla', L).
 
 % ---------------------------------------------------------------------------
@@ -4744,7 +4733,6 @@ atomconcat_test12(T1) :- atom_concat(T1, 'Béla', 'Bartók Béla').
 
 atomconcat_test13(T2) :- atom_concat('Bartók ', T2, 'Bartók Béla').
 
-% TODO:[JF] corrupted data breaks unit tests runner
 :- test atomconcat_test14(Result)
    => ( Result=[['', 'Pécs'],
                 ['P', 'écs'],
@@ -4752,13 +4740,9 @@ atomconcat_test13(T2) :- atom_concat('Bartók ', T2, 'Bartók Béla').
                 ['Péc', 's'],
 		['Pécs', '']] )
    + not_fails
-   # "[ISO:sics] atom_concat/2: bug()".
-:- if(defined(fixed_utf8)).
+   # "[ISO:sics] atom_concat/2".
 atomconcat_test14(Result) :-
     findall([T1, T2], atom_concat(T1, T2, 'Pécs'), Result).
-:- else.
-atomconcat_test14(_Result) :- throw(bug).
-:- endif.
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.3 sub_atom/5 ISO:core#p108
@@ -4921,35 +4905,28 @@ subatom_test27 :- sub_atom('Banana', 7, 0, 0, _S).
 
 subatom_test28 :- sub_atom('Banana', 0, 0, 7, _S).
 
-% TODO:[JF] fix utf8 support
 :- test subatom_test31(Z, S) => (Z=5, S='ók')
-   # "[ISO:sics] sub_atom/5: bug()".
+   # "[ISO:sics] sub_atom/5".
 
 subatom_test31(Z, S) :- sub_atom('Bartók Béla', 4, 2, Z, S).
 
-% TODO:[JF] fix utf8 support
 :- test subatom_test32(Y, S) => (Y=2, S='ók')
-   # "[ISO:sics] sub_atom/5: bug()".
+   # "[ISO:sics] sub_atom/5".
 
 subatom_test32(Y, S) :- sub_atom('Bartók Béla', 4, Y, 5, S).
 
-% TODO:[JF] fix utf8 support
 :- test subatom_test33(X, S) => (X=4, S='ók')
-   # "[ISO:sics] sub_atom/5: bug()".
+   # "[ISO:sics] sub_atom/5".
 
 subatom_test33(X, S) :- sub_atom('Bartók Béla', X, 2, 5, S).
 
 :- test subatom_test34(Result)
    => (Result=[[0, 2, 'Pé'], [1, 1, 'éc'], [2, 0, 'cs']])
    + not_fails
-   # "[ISO:sics] sub_atom/5: bug()".
+   # "[ISO:sics] sub_atom/5".
 
-:- if(defined(fixed_utf8)).
 subatom_test34(Result) :-
     findall([X, Z, S], sub_atom('Pécs', X, 2, Z, S), Result).
-:- else.
-subatom_test34(_Result) :- throw(bug).
-:- endif.
 
 :- test subatom_test35(Result)
    => (Result=[[0, 4, 7], [7, 4, 0]])
@@ -4999,7 +4976,7 @@ atomchars_test7 :- atom_chars('soap', ['s', 'o', 'p']).
 % TODO:[JF] missing checks
 :- test atomchars_test8
    + exception(error(instantiation_error, _))
-   # "[ISO:core] atom_chars/2: bug()".
+   # "[ISO:core] atom_chars/2".
 
 atomchars_test8 :- atom_chars(_X, _Y).
 
@@ -5033,21 +5010,15 @@ atomchars_test12 :- atom_chars(_A, iso).
 
 atomchars_test13 :- atom_chars(_A, [a, f(b)]).
 
-% TODO:[JF] fix utf8 support
 :- test atomchars_test14(L) => (L=['P', 'é', 'c', 's'])
    + not_fails
-   # "[ISO:sics] atom_chars/2: bug()".
+   # "[ISO:sics] atom_chars/2".
 
-:- if(defined(fixed_utf8)).
 atomchars_test14(L) :- atom_chars('Pécs', L).
-:- else.
-atomchars_test14(_L) :- throw(bug).
-:- endif.
 
-% TODO:[JF] fix utf8 support
 :- test atomchars_test15(A) => (A='Pécs')
    + not_fails
-   # "[ISO:sics] atom_chars/2: bug()".
+   # "[ISO:sics] atom_chars/2".
 
 atomchars_test15(A) :- atom_chars(A, ['P', 'é', 'c', 's']).
 
@@ -5154,15 +5125,13 @@ atomcodes_test10 :- atom_codes(_, 0'x).
 
 atomcodes_test11 :- atom_codes(_X, [0'i, 0's, -1]).
 
-% TODO:[JF] fix utf8 support
 :- test atomcodes_test12(L) => (L=[0'P,0'é,0'c,0's])
-   # "[ISO:sics] atom_codes/2: bug".
+   # "[ISO:sics] atom_codes/2".
 
 atomcodes_test12(L) :- atom_codes('Pécs',L).
 
-% TODO:[JF] fix utf8 support
 :- test atomcodes_test13(A) => (A='Pécs')
-   # "[ISO:sics] atom_codes/2: bug".
+   # "[ISO:sics] atom_codes/2".
 
 atomcodes_test13(A) :- atom_codes(A,[0'P,0'é,0'c,0's]).
 
@@ -5270,10 +5239,9 @@ numberchars_test6(A) :- number_chars(A, [-, '2', '5']).
    # "[ISO:core] number_chars/2".
 numberchars_test7(A) :- number_chars(A, ['\n', ' ', '3']).
 
-% TODO:[JF] it should report syntax error
 :- test numberchars_test8
    + exception(error(syntax_error(_), _))
-   # "[ISO:core] number_chars/2: bug()".
+   # "[ISO:core] number_chars/2".
 numberchars_test8 :- number_chars(_A, ['3', ' ']).
 
 :- test numberchars_test9(A) => (A=15)
@@ -5337,40 +5305,34 @@ numberchars_test20(A) :- number_chars(A, [' ', '0', 'x', '1', '1']).
    # "[ISO:sics] number_chars/2".
 numberchars_test21(A) :- number_chars(A, [' ', '0', 'b', '1', '1']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should report wrong oct numbers
 :- test numberchars_test22
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_chars/2: bug()".
+   # "[ISO:sics] number_chars/2".
 numberchars_test22 :- number_chars(_A, ['0', 'o', '8']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should report wrong bin numbers
 :- test numberchars_test23
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_chars/2: bug()".
+   # "[ISO:sics] number_chars/2".
 numberchars_test23 :- number_chars(_A, [' ', 'b', '2']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should report wrong hex numbers
 :- test numberchars_test24
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_chars/2: bug()".
+   # "[ISO:sics] number_chars/2".
 numberchars_test24 :- number_chars(_A, [' ', 'x', 'g']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should report wrong numbers
 :- test numberchars_test25
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_chars/2: bug()".
+   # "[ISO:sics] number_chars/2".
 numberchars_test25 :- number_chars(_A, ['á']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should report wrong numbers
 :- test numberchars_test26
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_chars/2: bug()".
+   # "[ISO:sics] number_chars/2".
 numberchars_test26 :- number_chars(_A, ['a']).
 
-% TODO:[JF] number_chars/2 and number_codes/2 should report wrong numbers
 :- test numberchars_test27
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_chars/2: bug()".
+   # "[ISO:sics] number_chars/2".
 numberchars_test27 :- number_chars(_A, ['0', 'x', '0', '.', '0']).
 
 % ---------------------------------------------------------------------------
@@ -5450,21 +5412,21 @@ numbercodes_test16 :- number_codes(_X, [0'a, _]).
    + not_fails
    # "[ISO:sics] number_codes/2".
 numbercodes_test17(A, S) :-
-    number_chars(A, [' ', '0', 'x', '1', '1', '1']), % TODO:[JF] fixme
+    number_chars(A, [' ', '0', 'x', '1', '1', '1']),
     number_codes(A, S).
 
 :- test numbercodes_test18(A, S) => (A=73, S=[55, 51])
    + not_fails
    # "[ISO:sics] number_codes/2".
 numbercodes_test18(A, S) :-
-    number_chars(A, [' ', '0', 'o', '1', '1', '1']), % TODO:[JF] fixme
+    number_chars(A, [' ', '0', 'o', '1', '1', '1']),
     number_codes(A, S).
 
 :- test numbercodes_test19(A, S) => (A=7, S=[55])
    + not_fails
    # "[ISO:sics] number_codes/2".
 numbercodes_test19(A, S) :-
-    number_chars(A, [' ', '0', 'b', '1', '1', '1']), % TODO:[JF] fixme
+    number_chars(A, [' ', '0', 'b', '1', '1', '1']),
     number_codes(A, S).
 
 :- test numbercodes_test20(A) => (A=10)
@@ -5472,16 +5434,14 @@ numbercodes_test19(A, S) :-
    # "[ISO:sics] number_codes/2".
 numbercodes_test20(A) :- number_codes(A, "0'\\n").
 
-% TODO:[JF] fix
 :- test numbercodes_test21
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_codes/2: bug()".
+   # "[ISO:sics] number_codes/2".
 numbercodes_test21 :- number_codes(_X, "ä").
 
-% TODO:[JF] fix
 :- test numbercodes_test22
    + exception(error(syntax_error(_), _))
-   # "[ISO:sics] number_codes/2: bug()".
+   # "[ISO:sics] number_codes/2".
 numbercodes_test22 :- number_codes(_A, [0'0, 0'x, 0'0, 0'., 0'0]).
 
 :- test numbercodes_extratest_1
