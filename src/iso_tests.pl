@@ -246,6 +246,23 @@ with_out_a(What, G, OutWhat) :-
     port_call(Port),
     chk_out('/tmp/tmp.out', OutWhat).
 
+% expect_error_alt(Goal, Alts): Goal is expected to raise one ISO error
+% term from Alts (acceptable alternatives, canonical one first). Whichever
+% acceptable alternative is raised is normalized to the canonical (the
+% first element), so a `+ exception(...)` test can assert a single error
+% even though ISO permits several. Any other error -- or none -- is left
+% unchanged so the test still reports the discrepancy.
+:- meta_predicate expect_error_alt(goal, ?).
+expect_error_alt(Goal, Alts) :-
+    catch(Goal, error(E, Ctx), expect_error_alt_(E, Ctx, Alts)).
+
+expect_error_alt_(E, Ctx, Alts) :-
+    ( memberchk(E, Alts) ->
+        Alts = [Canonical|_],
+        throw(error(Canonical, Ctx))   % normalize to the canonical alternative
+    ; throw(error(E, Ctx))             % not an accepted alternative: re-raise
+    ).
+
 % ===========================================================================
 %! # 6.3 Term syntax
 
@@ -2736,12 +2753,13 @@ setinput_test1(S) :- set_input(S).
    # "[ISO:sics] set_input/1".
 setinput_test2 :- set_input(_).
 
-% TODO:[JF] both acceptable in ISO % TODO: unittest do not allow alternative here, fix
 :- test setinput_test3
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] set_input/1".
-setinput_test3 :- set_input(foo).
+setinput_test3 :-
+    expect_error_alt(set_input(foo),
+        [ existence_error(stream, foo),            % canonical (asserted)
+          domain_error(stream_or_alias, foo) ]).   % also ISO-acceptable
 
 :- test setinput_test4(S1)
    + (setup(closed_instream(S1)),
@@ -2768,12 +2786,12 @@ setoutput_test1(S) :- set_output(S).
    # "[ISO:sics] set_output/1".
 setoutput_test2 :- set_output(_).
 
-% TODO:[JF] both acceptable in ISO % TODO: unittest do not allow alternative here, fix
 :- test setoutput_test3
    + exception(error(existence_error(stream, foo), _))
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    # "[ISO:sics] set_output/1".
-setoutput_test3 :- set_output(foo).
+setoutput_test3 :-
+    expect_error_alt(set_output(foo),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test setoutput_test4(S)
    + (setup(closed_outstream(S)),
@@ -2965,13 +2983,13 @@ close_test6(Sc) :- close(Sc, foo).
 
 close_test7(Sc) :- close(Sc, [foo]).
 
-% TODO:[JF] both exceptions acceptable in ISO 
 :- test close_test8
    + exception(error(existence_error(stream, foo), _))
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    # "[ISO:sics] close/1".
 
-close_test8 :- close(foo).
+close_test8 :-
+    expect_error_alt(close(foo),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test close_test9(S)
    + (setup(closed_outstream(S)),
@@ -3000,13 +3018,13 @@ flush_output_test1(S) :-
     flush_output(S),
     chk_out('/tmp/tmp.out', txt("foo")).
 
-% TODO:[JF] both acceptable in ISO 
 :- test flush_output_test2
    + exception(error(existence_error(stream, foo), _))
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    # "[ISO:sics] flush_output/1".
 
-flush_output_test2 :- flush_output(foo).
+flush_output_test2 :-
+    expect_error_alt(flush_output(foo),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test flush_output_test3
    + exception(error(instantiation_error, _))
@@ -3113,13 +3131,13 @@ stream_property_test6 :-
 
 at_end_of_stream_test1 :- at_end_of_stream(_S).
 
-% TODO:[JF] both acceptable in ISO 
 :- test at_end_of_stream_test2
-%   + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] at_end_of_stream/1".
 
-at_end_of_stream_test2 :- at_end_of_stream(foo).
+at_end_of_stream_test2 :-
+    expect_error_alt(at_end_of_stream(foo),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test at_end_of_stream_test3(S)
    + (setup(closed_outstream(S)),
@@ -3178,17 +3196,15 @@ set_stream_position_test1 :-
 
 set_stream_position_test2(S) :- set_stream_position(S, _Pos).
 
-% TODO:[JF] both errors acceptable in ISO
 :- test set_stream_position_test3
-%   + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] set_stream_position/2".
 
 set_stream_position_test3 :-
     open('/tmp/bar', write, S, [reposition(true)]),
     stream_property(S, position(Pos)),
-    set_stream_position(foo, Pos),
-    close(S).
+    expect_error_alt(set_stream_position(foo, Pos),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test set_stream_position_test4(S)
    + exception(error(existence_error(stream, S), _))
@@ -3301,12 +3317,12 @@ getchar_test14 :- get_char(1).
    # "[ISO:sics] get_char/2".
 getchar_test15 :- get_char(user_input, 1).
 
-% TODO:[JF] both acceptable in ISO 
 :- test getchar_test16
    + exception(error(existence_error(stream, foo), _))
-%   + exception(error(domain_error(stream_or_alias, foo), _))
    # "[ISO:sics] get_char/2".
-getchar_test16 :- get_char(foo, _).
+getchar_test16 :-
+    expect_error_alt(get_char(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test getchar_test17(S) 
    + (setup(closed_outstream(S)),
@@ -3367,12 +3383,12 @@ getcode_test25 :- get_code(user_input, p).
    # "[ISO:sics] get_code/1".
 getcode_test26 :- get_code(-2).
 
-% TODO:[JF] both acceptable in ISO 
 :- test getcode_test27
    + exception(error(existence_error(stream, foo), _))
-%   + exception(error(domain_error(stream_or_alias, foo), _))
    # "[ISO:sics] get_code/2".
-getcode_test27 :- get_code(foo, _).
+getcode_test27 :-
+    expect_error_alt(get_code(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test getcode_test28(S1) 
    + (setup(closed_instream(S1)),
@@ -3496,11 +3512,12 @@ peekchar_test15 :- peek_char(1).
    # "[ISO:sics] peek_char/2".
 peekchar_test16 :- peek_char(user_input, 1).
 
-% TODO:[JF] both acceptable in ISO 
 :- test peekchar_test17
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] peek_char/2".
-peekchar_test17 :- peek_char(foo, _).
+peekchar_test17 :-
+    expect_error_alt(peek_char(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test peekchar_test18(S1) 
    + (setup(closed_instream(S1)),
@@ -3555,12 +3572,12 @@ peekcode_test25 :- peek_code(user_input, p).
    # "[ISO:sics] peek_code/1".
 peekcode_test26 :- peek_code(-2).
 
-% TODO:[JF] both acceptable in ISO 
 :- test peekcode_test27
    + exception(error(existence_error(stream, foo), _))
-%   + exception(error(domain_error(stream_or_alias, foo), _))
    # "[ISO:sics] peek_code/2".
-peekcode_test27 :- peek_code(foo, _).
+peekcode_test27 :-
+    expect_error_alt(peek_code(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test peekcode_test28(S1) 
    + (setup(closed_instream(S1)),
@@ -3706,12 +3723,12 @@ putcode_test22 :- with_out_s(bin([]), S, put_code(S, 0'a), bin([])).
    # "[ISO:sics] put_code/1".
 putcode_test23 :- put_code(-1).
 
-% TODO:[JF] both acceptable in ISO 
 :- test putcode_test24
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] put_code/2".
-putcode_test24 :- put_code(foo, -1).
+putcode_test24 :-
+    expect_error_alt(put_code(foo, -1),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 % ===========================================================================
 %! # 8.13 Byte input/output
@@ -3761,12 +3778,12 @@ getbyte_test7 :- get_byte(p).
    # "[ISO:sics] get_byte/1".
 getbyte_test8 :- get_byte(-2).
 
-% TODO:[JF] both acceptable in ISO 
 :- test getbyte_test9
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] get_byte/2".
-getbyte_test9 :- get_byte(foo, _).
+getbyte_test9 :-
+    expect_error_alt(get_byte(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test getbyte_test10(S) 
    + (setup(closed_instream(S)),
@@ -3840,12 +3857,12 @@ peekbyte_test7 :- peek_byte(p).
    # "[ISO:sics] peek_byte/1".
 peekbyte_test8 :- peek_byte(-2).
 
-% TODO:[JF] both acceptable in ISO 
 :- test peekbyte_test9
-%   + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] peek_byte/2".
-peekbyte_test9 :- peek_byte(foo, _).
+peekbyte_test9 :-
+    expect_error_alt(peek_byte(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test peekbyte_test10(S1) 
    + (setup(closed_instream(S1)),
@@ -3929,12 +3946,12 @@ putbyte_test10 :- with_out(bin([]), put_byte(-1), bin([])).
    # "[ISO:sics] put_byte/2".
 putbyte_test11 :- put_byte(_, 1).
 
-% TODO:[JF] both acceptable in ISO 
 :- test putbyte_test12
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
    # "[ISO:sics] put_byte/2".
-putbyte_test12 :- put_byte(foo, 1).
+putbyte_test12 :-
+    expect_error_alt(put_byte(foo, 1),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test putbyte_test13
    + exception(error(type_error(byte, ty), _))
@@ -4025,12 +4042,12 @@ read_test10 :- read_term(user_input, _, [variables(_)|_]).
    # "[ISO:sics] read_term/3".
 read_test11 :- read_term(user_input, _, [variables(_), _]).
 
-% TODO:[JF] both acceptable in ISO 
 :- test read_test12
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
 # "[ISO:sics] read/2".
-read_test12 :- read(foo, _).
+read_test12 :-
+    expect_error_alt(read(foo, _),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test read_test13
    + exception(error(type_error(list, bar), _))
@@ -4191,19 +4208,19 @@ write_test14 :- write_term(user_output,foo,[quoted(true),_]).
    # "[ISO:sics] write_term/2".
 write_test15 :- write_term(user_output,1,2).
 
-% TODO:[JF] type error list foo is common but not strictly conforming?
 :- test write_test16
-   + exception(error(type_error(list,foo), _))
-   % + exception(error(type_error(list, [quoted(true)|foo]), _))
+   + exception(error(type_error(list, foo), _))
    # "[ISO:sics] write_term/2".
-write_test16 :- write_term(1, [quoted(true)|foo]).
+write_test16 :-
+    expect_error_alt(write_term(1, [quoted(true)|foo]),
+        [type_error(list, foo), type_error(list, [quoted(true)|foo])]).
 
-% TODO:[JF] both acceptable in ISO 
 :- test write_test17
-   % + exception(error(domain_error(stream_or_alias, foo), _))
    + exception(error(existence_error(stream, foo), _))
 # "[ISO:sics] write_term/2".
-write_test17 :- write(foo, 1).
+write_test17 :-
+    expect_error_alt(write(foo, 1),
+        [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
 
 :- test write_test18
    + exception(error(domain_error(write_option, foo), _))
