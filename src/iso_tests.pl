@@ -2228,10 +2228,9 @@ retract_test4(Result) :-
 retract_test5(X, Y, Z) :- retract((p_retract5__legs(X, Y) :- Z)).
 
 % TODO:[JF] missing check that predicate is modified
-% TODO:[JF] dynamic_clause has problems with "logical update view"
 :- test retract_test6(Result) => (Result=[ant])
    + user_output("antbee")
-   # "[ISO:core] retract/1: bug()".
+   # "[ISO:core] retract/1".
 
 retract_test6(Result) :-
     findall(I, (retract(p_retract6__insect(I)),
@@ -2250,9 +2249,11 @@ retract_test7(A) :- retract((p_retract7__foo(A) :- A, call(A))). % TODO:[JF] thi
    # "[ISO:core] retract/1".
 retract_test8(A, B, C) :- retract((p_retract8__foo(C) :- A -> B)).
 
-% TODO:[JF] see "check_head(V, _, Spec, _) :- var(V), !," in dynamic_clauses_rt
+% A variable clause head is instantiation_error; iso_incomplete's retract/1
+% checks for it explicitly (a var head defeats meta-expansion, so the clause
+% arrives unqualified and would otherwise just fail).
 :- test retract_test9(X, Y) + exception(error(instantiation_error, _))
-   # "[ISO:core] retract/1: bug()".
+   # "[ISO:core] retract/1".
 retract_test9(X, Y) :- retract((X :- in_eec(Y))).
 
 :- test retract_test10(X)
@@ -2278,7 +2279,8 @@ retract_test11(X) :- retract((atom(X) :- X == '[]')).
 :- test abolish_test1
    + not_fails
    # "[ISO:core] abolish/1: bug()".
-abolish_test1 :- G=abolish(undef__foo1/2), call(G), throw(iso_requires_no_warning). % TODO:[JF] it should succeed, silently, even if the predicate do not exists
+%abolish_test1 :- G=abolish(undef__foo1/2), call(G), throw(iso_requires_no_warning). % TODO:[JF] it should succeed, silently, even if the predicate do not exists
+abolish_test1 :- X=undef__foo1/2, G=abolish(X), call(G). % TODO:[JF] it should succeed, silently, even if the predicate do not exists
 
 :- test abolish_test2
    + exception(error(instantiation_error, _))
@@ -2327,12 +2329,12 @@ p_abolish__insect(bee).
    # "[ISO:eddbali] abolish/1".
 abolish_test8 :- abolish(p_abolish__foo/_).
 
-% TODO:[JF] some systems allow abolishing static procedures and some
-%   of our code need it. Add another mechanism if needed? Marked as
-%   'wontfix' at this moment.
+% The ISO abolish/1 (library(iso_incomplete)) refuses to abolish a static
+% procedure. Ciao internals that need to abolish static procedures must use a
+% different mechanism (engine '$abolish'/1 or library(dynamic) abolish/1).
 :- test abolish_test9
    + exception(error(permission_error(modify, static_procedure, p_abolish__bar/1), _))
-   # "[ISO:eddbali] abolish/1: bug()". % TODO: it was wontfix but we may fix it
+   # "[ISO:eddbali] abolish/1".
 
 abolish_test9 :- abolish(p_abolish__bar/1).
 

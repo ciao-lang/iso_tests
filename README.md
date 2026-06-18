@@ -35,7 +35,7 @@ pass) and the ISO divergence tests (`[XFAIL-ISO]`, intentional deviations
 that are expected to fail).
 ```
    running ISO conformance tests
-Passed: 1061 (99.44%) Failed: 6 (0.56%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 1067 Run-Time Errors: 6
+Passed: 1068 (100.00%) Failed: 0 (0.00%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 1068 Run-Time Errors: 0
 
    running ISO divergence tests (XFAIL-ISO)
 Passed: 0 (0.00%) Failed: 10 (100.00%) Precond Failed: 0 (0.00%) Aborted: 0 (0.00%) Timeouts: 0 (0.00%) Total: 10 Run-Time Errors: 10
