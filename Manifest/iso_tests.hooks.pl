@@ -5,7 +5,8 @@
 :- use_module(ciaobld(messages_aux),
     [normal_message/2, verbose_message/2]).
 
-'$builder_hook'(test) :- !,
+% (hook)
+test :- !,
     % Run ISO-prolog tests
 %    runtests_dir(iso_tests, 'src').
     % TODO: Implement xfail in unittests?
