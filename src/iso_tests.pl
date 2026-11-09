@@ -1681,14 +1681,23 @@ univ_test16(X) :- '=..'(X, [f(a)]).
 
 univ_test17(X) :- '=..'(X, []).
 
-:- test univ_test18(X)
-   + exception(error(representation_error(max_arity), _))
+% The list has max_arity+1 elements, so this only raises
+% representation_error(max_arity) (and fails otherwise) when max_arity
+% is below 2^20 (the list then takes at most 16 MB).  It is ignored
+% (succeeds trivially) where max_arity is larger: Ciao uses 134217727
+% in 64-bit builds, a list of more than 2 GB (functor_test17 checks the
+% same limit with functor/3, without a list).
+:- test univ_test18 + not_fails
    # "[ISO:sics] '=..'/2".
 
-univ_test18(X) :-
-    current_prolog_flag(max_arity, A), A1 is A + 1,
-    my_list_of(A1, 1, L),
-    X =.. [f|L].
+univ_test18 :-
+    current_prolog_flag(max_arity, A),
+    ( A < 1048576 ->
+        A1 is A + 1,
+        my_list_of(A1, 1, L),
+        catch((_ =.. [f|L], fail), error(representation_error(max_arity), _), true)
+    ; true
+    ).
 
 my_list_of(0, _, []).
 my_list_of(N, A, [A|L]) :-
