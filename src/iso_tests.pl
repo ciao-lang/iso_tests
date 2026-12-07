@@ -2935,7 +2935,7 @@ cleanup_open16(S) :- close(S).
 
 % open/4 raises permission_error(open, source_sink, reposition(true)) when
 % reposition(true) is requested on a non-repositionable device (see
-% set_open_reposition/2 in iso_incomplete). Reaching that check needs a
+% open_set_props/6 in engine(stream_basic)). Reaching that check needs a
 % controlling terminal ('/dev/tty'); when there is none the body emulates
 % the expected error, so the test stays environment-independent (and free
 % of a precondition-skip warning) without testing it for real. The
