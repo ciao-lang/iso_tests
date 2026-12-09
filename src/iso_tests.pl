@@ -2258,9 +2258,9 @@ retract_test7(A) :- retract((p_retract7__foo(A) :- A, call(A))). % TODO:[JF] thi
    # "[ISO:core] retract/1".
 retract_test8(A, B, C) :- retract((p_retract8__foo(C) :- A -> B)).
 
-% A variable clause head is instantiation_error; iso_incomplete's retract/1
-% checks for it explicitly (a var head defeats meta-expansion, so the clause
-% arrives unqualified and would otherwise just fail).
+% A variable clause head is instantiation_error; retract/1 checks for it
+% explicitly (a var head defeats meta-expansion, so the clause arrives
+% unqualified and would otherwise just fail).
 :- test retract_test9(X, Y) + exception(error(instantiation_error, _))
    # "[ISO:core] retract/1".
 retract_test9(X, Y) :- retract((X :- in_eec(Y))).
@@ -2338,9 +2338,9 @@ p_abolish__insect(bee).
    # "[ISO:eddbali] abolish/1".
 abolish_test8 :- abolish(p_abolish__foo/_).
 
-% The ISO abolish/1 (library(iso_incomplete)) refuses to abolish a static
-% procedure. Ciao internals that need to abolish static procedures must use a
-% different mechanism (engine '$abolish'/1 or library(dynamic) abolish/1).
+% abolish/1 refuses to abolish a static procedure, as ISO says. Ciao
+% internals that need to abolish static procedures use the engine's
+% '$abolish'/1.
 :- test abolish_test9
    + exception(error(permission_error(modify, static_procedure, p_abolish__bar/1), _))
    # "[ISO:eddbali] abolish/1".
@@ -3391,10 +3391,12 @@ getchar_test21(S1, Char1, Char2) :-
     get_char(S1, Char1),
     get_char(S1, Char2).
 
+% The code 0 is a character in Ciao (not in this test's character set),
+% so reading the byte 0 is no representation_error.
 :- test getchar_test22(S) 
    + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
       exception(error(representation_error(character), _)))
-   # "[ISO:sics] get_char/2".
+   # "[XFAIL-ISO:sics] get_char/2".
 getchar_test22(S) :- get_char(S, _).
 
 :- test getcode_test23
@@ -3454,11 +3456,18 @@ getcode_test31 :- catch(get_code(_), _, fail), get_code(_).
 getcode_test32(S, Code1, Code2) :- get_code(S, Code1), get_code(S, Code2).
 
 % TODO:[JF] note that other prologs seem to admit 0 in in_character_code
+% The code 0 is a character in Ciao (not in this test's character set),
+% so reading the byte 0 is no representation_error.
 :- test getcode_test33(S) 
    + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
       exception(error(representation_error(character), _)))
-   # "[ISO:sics] get_code/2".
+   # "[XFAIL-ISO:sics] get_code/2".
 getcode_test33(S) :- get_code(S, _).
+
+:- test getcode_test33b(S, C) => (C = 0)
+   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)))
+   # "[Ciao] get_code/2 (counterpart for getcode_test33)".
+getcode_test33b(S, C) :- get_code(S, C).
 
 % ---------------------------------------------------------------------------
 %! ## 8.12.2 peek_char/1, peek_char/2, peek_code/1, peek_code/2 ISO:core#p93
@@ -3580,10 +3589,12 @@ peekchar_test21(S, Char1, Char2) :-
     peek_char(S, Char1),
     get_char(S, Char2).
 
+% The code 0 is a character in Ciao (not in this test's character set),
+% so reading the byte 0 is no representation_error.
 :- test peekchar_test22(S) 
    + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
       exception(error(representation_error(character), _)))
-   # "[ISO:sics] peek_char/2".
+   # "[XFAIL-ISO:sics] peek_char/2".
 peekchar_test22(S) :- peek_char(S, _).
 
 :- test peekcode_test23
@@ -3645,11 +3656,18 @@ peekcode_test31 :-
 peekcode_test32(Code1, Code2) :- peek_code(Code1), peek_code(Code2).
 
 % TODO:[JF] note that other prologs seem to admit 0 in in_character_code
+% The code 0 is a character in Ciao (not in this test's character set),
+% so reading the byte 0 is no representation_error.
 :- test peekcode_test33(S) 
    + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
       exception(error(representation_error(character), _)))
-   # "[ISO:sics] peek_code/2".
+   # "[XFAIL-ISO:sics] peek_code/2".
 peekcode_test33(S) :- peek_code(S, _).
+
+:- test peekcode_test33b(S, C) => (C = 0)
+   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)))
+   # "[Ciao] peek_code/2 (counterpart for peekcode_test33)".
+peekcode_test33b(S, C) :- peek_code(S, C).
 
 % ---------------------------------------------------------------------------
 %! ## 8.12.3 put_char/1, put_char/2, put_code/1, put_code/2 ISO:core#p94
