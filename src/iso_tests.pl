@@ -5901,6 +5901,30 @@ eval_test35(S) :- S is mod(7.5, 2).
 
 eval_test36(S) :- S is mod(7, 0).
 
+% div/2 rounds toward negative infinity: X =:= (X div Y)*Y + X mod Y
+:- test eval_test36b(L) => (L=[3, -4, -4, 3])
+   # "[ISO:ciao] arith div/2".
+
+eval_test36b([A, B, C, D]) :-
+    A is 7 div 2, B is -7 div 2, C is 7 div -2, D is -7 div -2.
+
+:- test eval_test36c(S)
+	+ exception(error(evaluation_error(zero_divisor), _))
+   # "[ISO:ciao] arith div/2".
+
+eval_test36c(S) :- S is div(7, 0).
+
+:- test eval_test36d(S)
+	+ exception(error(type_error(integer, 7.0), _))
+   # "[ISO:ciao] arith div/2".
+
+eval_test36d(S) :- S is div(7.0, 2).
+
+:- test eval_test36e(P, T) => (P=400, T=yfx)
+   # "[ISO:ciao] op div/2".
+
+eval_test36e(P, T) :- current_op(P, T, div).
+
 :- test eval_test37(S) => (S=7)
    # "[ISO:core] arith floor/1".
 
@@ -5930,6 +5954,12 @@ eval_test41(S) :- S is round(-0.6).
    # "[ISO:core] arith round/2".
 
 eval_test42(S) :- S is round(_X).
+
+% round(X) is floor(X + 1/2): halves round up
+:- test eval_test42b(L) => (L=[-2, 0, 3])
+   # "[ISO:ciao] arith round/1".
+
+eval_test42b([A, B, C]) :- A is round(-2.5), B is round(-0.5), C is round(2.5).
 
 :- test eval_test43(S) => (S=0)
    # "[ISO:core] arith ceiling/1".
