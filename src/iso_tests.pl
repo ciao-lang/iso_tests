@@ -1,4 +1,4 @@
-:- module(iso_tests, _, [assertions, nativeprops, unittestdecls, iso_strict]).
+:- module(iso_tests, _, [assertions, nativeprops, unittestdecls, iso]).
 
 :- doc(title, "ISO Prolog tests for Ciao").
 :- doc(author, "The Ciao Development Team").
@@ -9,7 +9,7 @@
 
 :- doc(module, "This module contains a collection of test assertions
 for checking compliance of Ciao with the ISO Prolog standard using the
-@lib{iso_strict} package. The description of each test annotates:
+@lib{iso} package. The description of each test annotates:
 
  - the labels indicate the standard and optionally source of the test:
    - `[ISO:core]` tests based on ISO Prolog standard document ISO+IEC+13211
