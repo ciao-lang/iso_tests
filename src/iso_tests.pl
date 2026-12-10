@@ -156,6 +156,17 @@ txt_out_a(prev(S1)) :-
 
 % Undo (close streams, etc)
 und(prev(S2)) :- close(S2).
+
+% nul_input(G, X, Ch): G reads the byte 0 into X.  Whether 0 is a
+% character is implementation defined (the processor character set,
+% 6.5): if it is, X is Ch; if not, G raises representation_error(character)
+% (8.12.1.3, 8.12.2.3).
+nul_input(G, X, Ch) :-
+    ( catch(char_code(_, 0), _, fail) ->
+        G, X == Ch
+    ; catch((G, R = none), E, R = E),
+      R = error(representation_error(character), _)
+    ).
 und(prev(Sc, Sn)) :- close_instreams(Sc, Sn).
 
 :- meta_predicate with_def_ops(goal).
@@ -1439,6 +1450,10 @@ termcmp_test18 :- '@=<'(_, _). % (order of vars by compiler)
 
 :- test termcmp_test19(X, Y) # "[ISO:core] '@=<'/2".
 termcmp_test19(X, Y) :- '@=<'(foo(X, a), foo(Y, b)).
+
+:- test termcmp_test20 + not_fails # "[Ciao] '@<'/2".
+termcmp_test20 :-
+    '@<'(a, 'a\0\'), '@<'('a\0\', 'a\0\b'), '@<'('a\0\b', 'a\0\c').
 
 % ===========================================================================
 %! # 8.5 Term creation and decomposition
@@ -3391,13 +3406,10 @@ getchar_test21(S1, Char1, Char2) :-
     get_char(S1, Char1),
     get_char(S1, Char2).
 
-% The code 0 is a character in Ciao (not in this test's character set),
-% so reading the byte 0 is no representation_error.
-:- test getchar_test22(S) 
-   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
-      exception(error(representation_error(character), _)))
-   # "[XFAIL-ISO:sics] get_char/2".
-getchar_test22(S) :- get_char(S, _).
+:- test getchar_test22(S)
+   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)), not_fails)
+   # "[ISO:sics] get_char/2".
+getchar_test22(S) :- nul_input(get_char(S, C), C, '\0\').
 
 :- test getcode_test23
    + exception(error(instantiation_error, _))
@@ -3455,19 +3467,10 @@ getcode_test31 :- catch(get_code(_), _, fail), get_code(_).
    # "[ISO:sics] get_code/2".
 getcode_test32(S, Code1, Code2) :- get_code(S, Code1), get_code(S, Code2).
 
-% TODO:[JF] note that other prologs seem to admit 0 in in_character_code
-% The code 0 is a character in Ciao (not in this test's character set),
-% so reading the byte 0 is no representation_error.
-:- test getcode_test33(S) 
-   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
-      exception(error(representation_error(character), _)))
-   # "[XFAIL-ISO:sics] get_code/2".
-getcode_test33(S) :- get_code(S, _).
-
-:- test getcode_test33b(S, C) => (C = 0)
-   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)))
-   # "[Ciao] get_code/2 (counterpart for getcode_test33)".
-getcode_test33b(S, C) :- get_code(S, C).
+:- test getcode_test33(S)
+   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)), not_fails)
+   # "[ISO:sics] get_code/2".
+getcode_test33(S) :- nul_input(get_code(S, C), C, 0).
 
 % ---------------------------------------------------------------------------
 %! ## 8.12.2 peek_char/1, peek_char/2, peek_code/1, peek_code/2 ISO:core#p93
@@ -3589,13 +3592,10 @@ peekchar_test21(S, Char1, Char2) :-
     peek_char(S, Char1),
     get_char(S, Char2).
 
-% The code 0 is a character in Ciao (not in this test's character set),
-% so reading the byte 0 is no representation_error.
-:- test peekchar_test22(S) 
-   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
-      exception(error(representation_error(character), _)))
-   # "[XFAIL-ISO:sics] peek_char/2".
-peekchar_test22(S) :- peek_char(S, _).
+:- test peekchar_test22(S)
+   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)), not_fails)
+   # "[ISO:sics] peek_char/2".
+peekchar_test22(S) :- nul_input(peek_char(S, C), C, '\0\').
 
 :- test peekcode_test23
    + exception(error(instantiation_error, _))
@@ -3655,19 +3655,10 @@ peekcode_test31 :-
    # "[ISO:sics] peek_code/1".
 peekcode_test32(Code1, Code2) :- peek_code(Code1), peek_code(Code2).
 
-% TODO:[JF] note that other prologs seem to admit 0 in in_character_code
-% The code 0 is a character in Ciao (not in this test's character set),
-% so reading the byte 0 is no representation_error.
-:- test peekcode_test33(S) 
-   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)),
-      exception(error(representation_error(character), _)))
-   # "[XFAIL-ISO:sics] peek_code/2".
-peekcode_test33(S) :- peek_code(S, _).
-
-:- test peekcode_test33b(S, C) => (C = 0)
-   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)))
-   # "[Ciao] peek_code/2 (counterpart for peekcode_test33)".
-peekcode_test33b(S, C) :- peek_code(S, C).
+:- test peekcode_test33(S)
+   + (setup(w_in_s(txtbin([0]), S, Prev)), cleanup(und(Prev)), not_fails)
+   # "[ISO:sics] peek_code/2".
+peekcode_test33(S) :- nul_input(peek_code(S, C), C, 0).
 
 % ---------------------------------------------------------------------------
 %! ## 8.12.3 put_char/1, put_char/2, put_code/1, put_code/2 ISO:core#p94
@@ -4296,6 +4287,10 @@ write_test20(S) :- write(S, a).
    # "[ISO:sics] write/1".
 write_test21 :- with_out(bin([]), write(a), bin([])).
 
+:- test write_test22 + not_fails # "[Ciao] writeq/2".
+write_test22 :-
+    with_out_s(txt(''), S, writeq(S, 'a\0\b'), txt("'a\\000\\b'")).
+
 % ---------------------------------------------------------------------------
 %! ## 8.14.3 op/3 ISO:core#p102
 
@@ -4726,6 +4721,9 @@ atomlength_test8 :- atom_length(atom, -4).
    # "[ISO:sics] atom_length/2".
 atomlength_test9(L) :- atom_length('Bartók Béla', L).
 
+:- test atomlength_test10(L) => (L=3) # "[Ciao] atom_length/2".
+atomlength_test10(L) :- atom_length('a\0\b', L).
+
 % ---------------------------------------------------------------------------
 %! ## 8.16.2 atom_concat/2 ISO:core#p107
 
@@ -4812,6 +4810,12 @@ atomconcat_test13(T2) :- atom_concat('Bartók ', T2, 'Bartók Béla').
    # "[ISO:sics] atom_concat/2".
 atomconcat_test14(Result) :-
     findall([T1, T2], atom_concat(T1, T2, 'Pécs'), Result).
+
+:- test atomconcat_test15(Result)
+   => (Result=[['', 'a\0\b'], [a, '\0\b'], ['a\0\', b], ['a\0\b', '']])
+   # "[Ciao] atom_concat/3".
+atomconcat_test15(Result) :-
+    findall([T1, T2], atom_concat(T1, T2, 'a\0\b'), Result).
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.3 sub_atom/5 ISO:core#p108
@@ -5003,6 +5007,9 @@ subatom_test34(Result) :-
 
 subatom_test35(Result) :-
     findall([X, Y, Z], sub_atom('abracadabra', X, Y, Z, abra), Result).
+
+:- test subatom_test36(X, S) => (X=1, S='\0\') # "[Ciao] sub_atom/5".
+subatom_test36(X, S) :- sub_atom('a\0\b', X, 1, 1, S).
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.4 atom_chars/2 ISO:core#p108
@@ -5226,6 +5233,13 @@ atomcodes_test15 :- atom_codes(_A, [0x110000]).
    # "[ISO:sics] atom_codes/2".
 
 atomcodes_test16 :- atom_codes(_A, [a, b, c]).
+
+% Atoms may hold the character 0 (written '\0\'): no truncation.
+:- test atomcodes_test17(A, L) => (A='a\0\b', L=3) # "[Ciao] atom_codes/2".
+atomcodes_test17(A, L) :- atom_codes(A, [0'a, 0, 0'b]), atom_length(A, L).
+
+:- test atomcodes_test18(L) => (L=[0'a, 0, 0'b]) # "[Ciao] atom_codes/2".
+atomcodes_test18(L) :- atom_codes('a\0\b', L).
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.6 char_code/2 ISO:core#p110
