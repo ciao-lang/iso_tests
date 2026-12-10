@@ -1455,6 +1455,22 @@ termcmp_test19(X, Y) :- '@=<'(foo(X, a), foo(Y, b)).
 termcmp_test20 :-
     '@<'(a, 'a\0\'), '@<'('a\0\', 'a\0\b'), '@<'('a\0\b', 'a\0\c').
 
+%! ## 8.4.2 compare/3 ISO:cor2
+
+:- test compare_test1
+   + exception(error(domain_error(order, foo), _))
+   # "[XFAIL-ISO:cor2] compare/3".
+
+compare_test1 :- compare(foo, a, b).
+
+%! ## 8.4.4 keysort/2 ISO:cor2
+
+:- test keysort_test1
+   + exception(error(type_error(pair, a), _))
+   # "[XFAIL-ISO:cor2] keysort/2".
+
+keysort_test1 :- keysort([a], _).
+
 % ===========================================================================
 %! # 8.5 Term creation and decomposition
 %! ## 8.5.1 functor/3 ISO:core#p71
@@ -1767,6 +1783,14 @@ copyterm_test8(X) :- copy_term(a+X, X+b), copy_term(a+X, X+b).
    # "[ISO:core] copy_term/2". % NOTE: Ciao supports rational terms
 
 copyterm_test9(X, Y) :- copy_term(demoen(X, X), demoen(Y, f(Y))).
+
+%! ## 8.5.5 term_variables/2 ISO:cor2
+
+:- test termvars_test1
+   + exception(error(type_error(list, b), _))
+   # "[XFAIL-ISO:cor2] term_variables/2".
+
+termvars_test1 :- term_variables(a, b).
 
 % ===========================================================================
 %! # 8.6 Arithmetic evaluation
@@ -3151,6 +3175,14 @@ stream_property_test6 :-
     sublist([output, alias(user_output), eof_action(reset),
                   mode(append), reposition(false), type(text)], Ps).
 
+% A closed stream is still a stream term: a query about it fails (an
+% action on it is an existence error)
+:- test stream_property_test7(S)
+   + (setup(closed_instream(S)), fails)
+   # "[ISO:ciao] stream_property/2".
+
+stream_property_test7(S) :- stream_property(S, _).
+
 % TODO:[JF] This test supposedly checks that there is no open binary
 %   stream on startup, which is a bit weird. Disabling it.
 
@@ -4182,6 +4214,13 @@ read_test23(T) :- read(T).
    + (setup(w_in(txt(def(min_int(M))),Prev)), cleanup(und(Prev)))
    # "[ISO:sics] read/1".
 read_test24(T) :- read(T).
+
+% An escape sequence that ISO does not define (\q) is a syntax error
+:- test read_test25
+   + (setup(w_in(txt("'a\\qb'. "),Prev)), cleanup(und(Prev)),
+      exception(error(syntax_error(_), _)))
+   # "[XFAIL-ISO:core] read/1".
+read_test25 :- read(_).
 
 % ---------------------------------------------------------------------------
 %! ## 8.14.2 write/1, write/2, writeq/1, writeq/2, write_term/2, write_term/3 ISO:core#p100
