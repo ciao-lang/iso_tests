@@ -8,4 +8,5 @@ alias_paths([
   iso_tests = src
 ]).
 lib('src').
+test_dir('src').
 % manual('iso_tests', [main='doc/SETTINGS.pl']).

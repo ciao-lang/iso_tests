@@ -20,8 +20,8 @@ for checking compliance of Ciao with the ISO Prolog standard using the
    - `[ISO:eddbali]` other tests based on A Ed-Dbali's tests
    - `[ISO:ciao]` other ISO tests contributed by this test suite
    - `[ISO:lg]` tests based on Logtalk test suite
-   - `[XFAIL-ISO:...]` test expected to fail, Ciao diverges from ISO requirement
-   - `[Ciao]` Ciao behaviour (often paired counterpart of a `XFAIL-ISO` test)
+   - `[Ciao]` Ciao behaviour (often paired counterpart of an ISO test
+     marked `xfail`, where Ciao diverges from the ISO requirement)
  - the predicate or feature to be tested (e.g., a predicate, syntax, etc.)
  - and the current status in Ciao:
    - nothing else: works as expected
@@ -350,7 +350,7 @@ opnotation_test1 :- with_def_ops(read(_)).
 :- test opnotation_test2
    + (not_fails,
       setup(w_in(txt('fx (fx 1).'), Prev)), cleanup(und(Prev)))
-# "[ISO:core] syntax: operators".
+   # "[ISO:core] syntax: operators".
 
 opnotation_test2 :- with_def_ops(read(_)).
 
@@ -378,7 +378,7 @@ opnotation_test5 :- with_def_ops(read(_)).
 :- test opnotation_test6
    + (not_fails,
       setup(w_in(txt('(1 xfx 2) xfx 3.'), Prev)), cleanup(und(Prev)))
-# "[ISO:core] syntax: operators".
+   # "[ISO:core] syntax: operators".
 
 opnotation_test6 :- with_def_ops(read(_)).
 
@@ -927,8 +927,8 @@ p_catch__bar(X) :- X = Y, throw(Y).
 catch_test3 :- catch(true, _, 3).
 
 % NOTE: this ISO tests seems to be wrong (according to all Prolog systems and Logtalk)
-:- test catch_test4 + exception(error(system_error, _))
-   # "[XFAIL-ISO:core] catch/3".
+:- test catch_test4 + (exception(error(system_error, _)), xfail)
+   # "[ISO:core] catch/3".
 
 catch_test4 :- catch(true, _C, write(demoen)), throw(bla).
 
@@ -1458,16 +1458,16 @@ termcmp_test20 :-
 %! ## 8.4.2 compare/3 ISO:cor2
 
 :- test compare_test1
-   + exception(error(domain_error(order, foo), _))
-   # "[XFAIL-ISO:cor2] compare/3".
+   + (exception(error(domain_error(order, foo), _)), xfail)
+   # "[ISO:cor2] compare/3".
 
 compare_test1 :- compare(foo, a, b).
 
 %! ## 8.4.4 keysort/2 ISO:cor2
 
 :- test keysort_test1
-   + exception(error(type_error(pair, a), _))
-   # "[XFAIL-ISO:cor2] keysort/2".
+   + (exception(error(type_error(pair, a), _)), xfail)
+   # "[ISO:cor2] keysort/2".
 
 keysort_test1 :- keysort([a], _).
 
@@ -1787,8 +1787,8 @@ copyterm_test9(X, Y) :- copy_term(demoen(X, X), demoen(Y, f(Y))).
 %! ## 8.5.5 term_variables/2 ISO:cor2
 
 :- test termvars_test1
-   + exception(error(type_error(list, b), _))
-   # "[XFAIL-ISO:cor2] term_variables/2".
+   + (exception(error(type_error(list, b), _)), xfail)
+   # "[ISO:cor2] term_variables/2".
 
 termvars_test1 :- term_variables(a, b).
 
@@ -2405,8 +2405,8 @@ abolish_test11 :- abolish(p_abolish__foo /(-1)).
 % predicate-specific max_procedure_arity instead (as SWI-Prolog does,
 % see the paired abolish_test12b), so this ISO test fails by design.
 :- test abolish_test12
-   + exception(error(representation_error(max_arity), _))
-   # "[XFAIL-ISO:eddbali] abolish/1".
+   + (exception(error(representation_error(max_arity), _)), xfail)
+   # "[ISO:eddbali] abolish/1".
 abolish_test12 :-
     current_prolog_flag(max_procedure_arity, A), A1 is A + 1,
     abolish(p_abolish__foo/A1).
@@ -4119,7 +4119,7 @@ read_test11 :- read_term(user_input, _, [variables(_), _]).
 
 :- test read_test12
    + exception(error(existence_error(stream, foo), _))
-# "[ISO:sics] read/2".
+   # "[ISO:sics] read/2".
 read_test12 :-
     expect_error_alt(read(foo, _),
         [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
@@ -4218,8 +4218,8 @@ read_test24(T) :- read(T).
 % An escape sequence that ISO does not define (\q) is a syntax error
 :- test read_test25
    + (setup(w_in(txt("'a\\qb'. "),Prev)), cleanup(und(Prev)),
-      exception(error(syntax_error(_), _)))
-   # "[XFAIL-ISO:core] read/1".
+      exception(error(syntax_error(_), _)), xfail)
+   # "[ISO:core] read/1".
 read_test25 :- read(_).
 
 % ---------------------------------------------------------------------------
@@ -4299,7 +4299,7 @@ write_test16 :-
 
 :- test write_test17
    + exception(error(existence_error(stream, foo), _))
-# "[ISO:sics] write_term/2".
+   # "[ISO:sics] write_term/2".
 write_test17 :-
     expect_error_alt(write(foo, 1),
         [existence_error(stream, foo), domain_error(stream_or_alias, foo)]).
@@ -4385,8 +4385,8 @@ op_test9 :-
 
 % TODO:[JF] at least Ciao and SWI allow it
 :- test op_test10
-   + exception(error(permission_error(create, operator, ++), _))
-   # "[XFAIL-ISO:core] op/3".
+   + (exception(error(permission_error(create, operator, ++), _)), xfail)
+   # "[ISO:core] op/3".
 op_test10 :-
     with_ops([op(30, xfy, ++)], with_ops([op(50, yf, ++)], true)).
 
@@ -4498,88 +4498,88 @@ current_char_conversion(_, _) :- fail. % TODO: won't fix
 
 :- test char_conversion_test1
    + (not_fails,
-      setup(w_in(txt('a&b. &'),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:core] char_conversion/2".
+      setup(w_in(txt('a&b. &'),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:core] char_conversion/2".
 
 char_conversion_test1 :-
     with_chcvs(['&'-','], (read((a,b)), get_char(' '), get_char('&'))).
 
 :- test char_conversion_test2
    + (not_fails,
-      setup(w_in(txt('^b+c^'),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:core] char_conversion/2".
+      setup(w_in(txt('^b+c^'),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:core] char_conversion/2".
 
 char_conversion_test2 :-
     with_chcvs(['^'-''''], (read('b+c'), get_char(' '), get_char('^'))).
 
 :- test char_conversion_test3
    + (not_fails,
-      setup(w_in(txt("'A+c'+A."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:core] char_conversion/2".
+      setup(w_in(txt("'A+c'+A."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:core] char_conversion/2".
 
 char_conversion_test3 :-
     with_chcvs(['A'-'a'], read('A+c'+a)).
 
 :- test char_conversion_test4(X, Y, Z) => (X=(a, a), Y='AAA', Z='a,a')
    + (not_fails,
-      setup(w_in(txt("A&A. 'AAA'. ^A&A^."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:core] char_conversion/2".
+      setup(w_in(txt("A&A. 'AAA'. ^A&A^."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:core] char_conversion/2".
 
 char_conversion_test4(X, Y, Z) :-
     with_chcvs(['&'-',','^'-'''','A'-'a'], (read(X), read(Y), read(Z))).
 
 :- test char_conversion_test5
    + (not_fails,
-      setup(w_in(txt("& ."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:core] char_conversion/2".
+      setup(w_in(txt("& ."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:core] char_conversion/2".
 
 char_conversion_test5 :-
     with_chcvs(['&'-',','&'-'&'], (read('&'), \+current_char_conversion(_, _))).
 
 :- test char_conversion_test6(X)
    + (not_fails,
-      setup(w_in(txt("0'%%1."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt("0'%%1."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test6(X) :-
     with_chcvs(['%'-'+','^'-'\''], (read(X), X = (0'%) + 1)).
 
 :- test char_conversion_test7(X) => (X=('%' +1))
    + (not_fails,
-      setup(w_in(txt("'%'%1."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt("'%'%1."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test7(X) :-
     with_chcvs(['%'-'+','^'-'\''], read(X)).
 
 :- test char_conversion_test8(X) 
    + (not_fails,
-      setup(w_in(txt('"%"%1.'),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt('"%"%1.'),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test8(X) :-
     with_chcvs(['%'-'+','^'-'\''], (read(X), X = "%" + 1)).
 
 :- test char_conversion_test9(X) => ( X='.'(1, !))
    + (not_fails,
-      setup(w_in(txt('1.#.'),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt('1.#.'),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test9(X) :-
     with_ops([op(100, xfx, '.')], with_chcvs(['#'-'!'], read(X))).
 
 :- test char_conversion_test10(X) => (X=('aa'+'bb^'))
    + (not_fails,
-      setup(w_in(txt("^aa'+'bb^'."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt("^aa'+'bb^'."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test10(X) :-
     with_chcvs(['%'-'+','^'-'\''], read(X)).
 
 :- test char_conversion_test11(X, Y) => (X=(+), Y=(+))
    + (not_fails,
-      setup(w_in(txt("+ .% ."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt("+ .% ."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test11(X, Y) :-
     with_chcvs(['%'-'+','^'-'\''],
@@ -4590,8 +4590,8 @@ char_conversion_test11(X, Y) :-
 
 :- test char_conversion_test12(X, Y) => (X=('-'('.+')), Y=end_of_file)
    + (not_fails,
-      setup(w_in(txt("- .% ."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:sics] char_conversion/2".
+      setup(w_in(txt("- .% ."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:sics] char_conversion/2".
 
 char_conversion_test12(X, Y) :-
     with_chcvs(['%'-'+','^'-'\''], (read(X), read(Y))).
@@ -4600,8 +4600,8 @@ char_conversion_test12(X, Y) :-
 
 :- test current_char_conversion_test1
    + (not_fails,
-      setup(w_in(txt("'\\341\\'."),Prev)), cleanup(und(Prev)))
-   # "[XFAIL-ISO:core] current_char_conversion/2".
+      setup(w_in(txt("'\\341\\'."),Prev)), cleanup(und(Prev)), xfail)
+   # "[ISO:core] current_char_conversion/2".
 
 current_char_conversion_test1 :-
     read(Aacute),
@@ -5891,8 +5891,8 @@ eval_test28(S) :- S is '/'(foo, 77).
 % NOTE: ISO divergence
 %   S = 0.Inf (Ciao)
 :- test eval_test29(S)
-   + exception(error(evaluation_error(zero_divisor), _))
-   # "[XFAIL-ISO:sics] arith '/'/2".
+   + (exception(error(evaluation_error(zero_divisor), _)), xfail)
+   # "[ISO:sics] arith '/'/2".
 
 eval_test29(S) :- S is '/'(3, 0).
 
@@ -6287,8 +6287,8 @@ log_test3(S) :- S is log(_N).
 %   S = -inf (gprolog)
 %   evaluation_error(float_overflow) (SWI)
 :- test log_test4(S)
-   + exception(error(evaluation_error(undefined), _))
-   # "[XFAIL-ISO:core] arith log/2".
+   + (exception(error(evaluation_error(undefined), _)), xfail)
+   # "[ISO:core] arith log/2".
 
 log_test4(S) :- S is log(0).
 
@@ -6303,8 +6303,8 @@ log_test5(S) :- S is log(foo).
 %   S = -inf (gprolog)
 %   evaluation_error(float_overflow) (SWI)
 :- test log_test6(S)
-   + exception(error(evaluation_error(undefined), _))
-   # "[XFAIL-ISO:core] arith log/1".
+   + (exception(error(evaluation_error(undefined), _)), xfail)
+   # "[ISO:core] arith log/1".
 
 log_test6(S) :- S is log(0.0).
 
@@ -6336,8 +6336,8 @@ sqrt_test4(S) :- S is sqrt(_N).
 %   S = nan (gprolog)
 %   S = 0.Nan (ciao)
 :- test sqrt_test5(S)
-   + exception(error(evaluation_error(undefined), _))
-   # "[XFAIL-ISO:core] arith sqrt/1".
+   + (exception(error(evaluation_error(undefined), _)), xfail)
+   # "[ISO:core] arith sqrt/1".
 
 sqrt_test5(S) :- S is sqrt(-1.0).
 
@@ -6554,8 +6554,8 @@ eval_test70c(S) :- S is 2*asin(1).
 % Domain is |x| =< 1; ISO requires evaluation_error(undefined). Ciao
 % currently returns 0.Nan (as for log(0), sqrt(-1)); disposition pending.
 :- test eval_test70d(S)
-   + exception(error(evaluation_error(undefined), _))
-   # "[XFAIL-ISO:core] arith asin/1".
+   + (exception(error(evaluation_error(undefined), _)), xfail)
+   # "[ISO:core] arith asin/1".
 
 eval_test70d(S) :- S is asin(2).
 
@@ -6581,8 +6581,8 @@ eval_test71c(S) :- S is acos(0.5).
 % Domain is |x| =< 1; ISO requires evaluation_error(undefined). Ciao
 % currently returns 0.Nan (as for log(0), sqrt(-1)); disposition pending.
 :- test eval_test71d(S)
-   + exception(error(evaluation_error(undefined), _))
-   # "[XFAIL-ISO:core] arith acos/1".
+   + (exception(error(evaluation_error(undefined), _)), xfail)
+   # "[ISO:core] arith acos/1".
 
 eval_test71d(S) :- S is acos(1.5).
 
@@ -6603,8 +6603,8 @@ eval_test72c(S) :- S is atan2(0, -1).
 % atan2(0,0) is undefined; ISO requires evaluation_error(undefined). Ciao
 % currently returns 0.0 (as for log(0), sqrt(-1)); disposition pending.
 :- test eval_test72(S)
-   + exception(error(evaluation_error(undefined), _))
-   # "[XFAIL-ISO:core] arith atan2/2".
+   + (exception(error(evaluation_error(undefined), _)), xfail)
+   # "[ISO:core] arith atan2/2".
 
 eval_test72(S) :- S is atan2(0,0).
 
