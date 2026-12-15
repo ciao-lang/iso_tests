@@ -5139,6 +5139,24 @@ atomchars_test14(L) :- atom_chars('Pécs', L).
 
 atomchars_test15(A) :- atom_chars(A, ['P', 'é', 'c', 's']).
 
+:- test atomchars_test16
+   + exception(error(type_error(character, 1), _))
+   # "[ISO:lg] atom_chars/2".
+
+atomchars_test16 :- atom_chars(abc, [1, 2, 3]).
+
+:- test atomchars_test17
+   + exception(error(type_error(character, 2), _))
+   # "[ISO:ciao] atom_chars/2".
+
+atomchars_test17 :- atom_chars(abc, [a, _, 2]).
+
+:- test atomchars_test18
+   + exception(error(type_error(list, [a|b]), _))
+   # "[ISO:ciao] atom_chars/2".
+
+atomchars_test18 :- atom_chars(abc, [a|b]).
+
 % ---------------------------------------------------------------------------
 %! ## 8.16.5 atom_codes/2 ISO:core#p109
 
@@ -5350,7 +5368,9 @@ numberchars_test3(N) :- number_chars(33.0, Y), number_chars(N, Y).
    # "[ISO:core] number_chars/2".
 numberchars_test4(X) :- number_chars(X, ['3', '.', '3', 'E', +, '0']).
 
-:- test numberchars_test5 + fails
+% (implementation dependent in ISO:core: may succeed or fail; the
+% characters are read as a number and compared, as in Cor.2)
+:- test numberchars_test5
    # "[ISO:core] number_chars/2".
 numberchars_test5 :- number_chars(3.3, ['3', '.', '3', 'E', +, '0']).
 
@@ -5458,6 +5478,65 @@ numberchars_test26 :- number_chars(_A, ['a']).
    + exception(error(syntax_error(_), _))
    # "[ISO:sics] number_chars/2".
 numberchars_test27 :- number_chars(_A, ['0', 'x', '0', '.', '0']).
+
+% (Cor.2: with a list of characters, the list is read as a number and
+% the result unified with the first argument)
+
+:- test numberchars_test28
+   # "[ISO:cor2] number_chars/2".
+numberchars_test28 :- number_chars(1, ['0', '1']).
+
+:- test numberchars_test29
+   # "[ISO:cor2] number_chars/2".
+numberchars_test29 :- number_chars(1.0e9, ['1', '.', '0', 'E', '9']).
+
+:- test numberchars_test30
+   + exception(error(syntax_error(_), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test30 :- number_chars(1, [a]).
+
+:- test numberchars_test31
+   + exception(error(syntax_error(_), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test31 :- number_chars(1, []).
+
+:- test numberchars_test32
+   + exception(error(type_error(character, []), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test32 :- number_chars(1, [[]]).
+
+:- test numberchars_test33
+   + exception(error(type_error(character, []), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test33 :- number_chars(1, [' ', []]).
+
+:- test numberchars_test34
+   + exception(error(type_error(character, []), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test34 :- number_chars(1, [_, []]).
+
+:- test numberchars_test35
+   + exception(error(type_error(list, 1), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test35 :- number_chars(1, 1).
+
+:- test numberchars_test36
+   + exception(error(type_error(list, [a|2]), _))
+   # "[ISO:cor2] number_chars/2".
+numberchars_test36 :- number_chars(1, [a|2]).
+
+:- test numberchars_test37(C) => (C = '1')
+   # "[ISO:cor2] number_chars/2".
+numberchars_test37(C) :- number_chars(1, [C]).
+
+:- test numberchars_test38 + fails
+   # "[ISO:cor2] number_chars/2".
+numberchars_test38 :- number_chars(100, [_, _]).
+
+:- test numberchars_test39
+   + exception(error(type_error(character, 1), _))
+   # "[ISO:lg] number_chars/2".
+numberchars_test39 :- number_chars(1234, [1, 2, 3, 4]).
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.8 number_codes/2 ISO:core#p112
