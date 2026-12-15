@@ -3432,7 +3432,8 @@ getchar_test20 :-
     get_char(_).
 
 :- test getchar_test21(S, Char1, Char2) => ( Char1 = end_of_file, Char2 = end_of_file )
-   + (setup(w_in_s_e(txt(''), S, Prev)), cleanup(und(Prev)))
+   + (setup(w_in_s_e(txt(''), S, Prev)), cleanup(und(Prev)),
+      no_exception)
    # "[ISO:sics] get_char/2".
 getchar_test21(S1, Char1, Char2) :-
     get_char(S1, Char1),
@@ -3495,7 +3496,8 @@ getcode_test30 :- get_code(_).
 getcode_test31 :- catch(get_code(_), _, fail), get_code(_).
 
 :- test getcode_test32(S, Code1, Code2) => (Code1=(-1), Code2=(-1))
-   + (setup(w_in_s_e(txt(''), S, Prev)), cleanup(und(Prev)))
+   + (setup(w_in_s_e(txt(''), S, Prev)), cleanup(und(Prev)),
+      no_exception)
    # "[ISO:sics] get_code/2".
 getcode_test32(S, Code1, Code2) :- get_code(S, Code1), get_code(S, Code2).
 
