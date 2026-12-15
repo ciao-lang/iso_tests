@@ -1439,7 +1439,7 @@ termcmp_test14(X, Y) :- '@=<'(X, Y).
 :- test termcmp_test15(X, Y) + fails # "[ISO:core] '=='/2".
 termcmp_test15(X, Y) :- '=='(X, Y).
 
-:- test termcmp_test16 + not_fails # "[ISO:core] '\=='/2".
+:- test termcmp_test16 + not_fails # "[ISO:core] '\\=='/2".
 termcmp_test16 :- \==(_, _).
 
 :- test termcmp_test17 + fails # "[ISO:core] '=='/2".
@@ -1866,9 +1866,9 @@ arithcomp_test6 :- '=<'(0, 1).
 arithcomp_test7 :- '=:='(1.0, 1).
 
 :- test arithcomp_test8 + fails
-   # "[ISO:core] arith '=\='/2".
+   # "[ISO:core] arith '=\\='/2".
 
-arithcomp_test8 :- '=\='(1.0, 1).
+arithcomp_test8 :- '=\\='(1.0, 1).
 
 :- test arithcomp_test9 + fails
    # "[ISO:core] arith '<'/2".
@@ -4220,7 +4220,7 @@ read_test24(T) :- read(T).
 % An escape sequence that ISO does not define (\q) is a syntax error
 :- test read_test25
    + (setup(w_in(txt("'a\\qb'. "),Prev)), cleanup(und(Prev)),
-      exception(error(syntax_error(_), _)), xfail)
+      exception(error(syntax_error(_), _)))
    # "[ISO:core] read/1".
 read_test25 :- read(_).
 
@@ -6749,7 +6749,7 @@ bit_and_test7(S) :- S is '/\\'(1.0, 2).
 bit_or_test1(S) :- S is '\\/'(10, 12).
 
 :- test bit_or_test2(S) => (S=14)
-   # "[ISO:core] arith '\/'/2".
+   # "[ISO:core] arith '\\/'/2".
 
 bit_or_test2(S) :- S is \/(10, 12).
 
@@ -6759,7 +6759,7 @@ bit_or_test2(S) :- S is \/(10, 12).
 bit_or_test3(S) :- S is '\\/'(125, 255).
 
 :- test bit_or_test4(S) => (S=(-2))
-   # "[ISO:core] arith '\/'/2".
+   # "[ISO:core] arith '\\/'/2".
 
 bit_or_test4(S) :- S is \/(-10, 12).
 
