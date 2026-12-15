@@ -106,11 +106,11 @@ get_eoutput(S) -->
 get_eoutput_(waits) -->
     "<waits/>".
 get_eoutput_(syntax_err) -->
-    "<syntax_err\>".
+    "<syntax_err>".
 get_eoutput_(succeeds) -->
-    "<succeeds\>".
+    "<succeeds>".
 get_eoutput_(fails) -->
-    "<fails\>".
+    "<fails>".
 get_eoutput_(string(S)) -->
     get_string(S).
 
