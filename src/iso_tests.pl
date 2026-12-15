@@ -3183,6 +3183,25 @@ stream_property_test6 :-
 
 stream_property_test7(S) :- stream_property(S, _).
 
+% A given property of a given stream leaves no choicepoint
+:- use_module(engine(basiccontrol), ['$metachoice'/1]).
+
+:- test stream_property_test8(T) => (T = text)
+   # "[ISO:lg] stream_property/2".
+
+stream_property_test8(T) :-
+    current_input(S),
+    '$metachoice'(C0), stream_property(S, type(T)), '$metachoice'(C1),
+    C0 == C1.
+
+:- test stream_property_test9
+   # "[ISO:lg] stream_property/2".
+
+stream_property_test9 :-
+    current_output(S),
+    '$metachoice'(C0), stream_property(S, output), '$metachoice'(C1),
+    C0 == C1.
+
 % TODO:[JF] This test supposedly checks that there is no open binary
 %   stream on startup, which is a bit weird. Disabling it.
 
