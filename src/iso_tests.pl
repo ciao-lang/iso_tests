@@ -1623,6 +1623,13 @@ arg_test15(X, Y) :- arg(2, foo(a, f(X, b), c), f(a, Y)).
 
 arg_test16 :- arg(1, 3, _).
 
+% (GitHub #129: with a bignum position the domain error is missing, it
+% fails)
+:- test arg_test17
+   + (exception(error(domain_error(not_less_than_zero, _), _)), xfail)
+   # "[ISO:ciao] arg/3: bug()".
+arg_test17 :- arg(-1000000000000000000, foo(a, b), _).
+
 % ---------------------------------------------------------------------------
 %! ## 8.5.3 =../2 ISO:core#p73
 
@@ -4243,6 +4250,12 @@ read_test24(T) :- read(T).
    # "[ISO:core] read/1".
 read_test25 :- read(_).
 
+% (GitHub #23: variable_names/1 in the order of first occurrence)
+:- test read_test26(VN) => (VN = ['B'=_, 'A'=_])
+   + (setup(w_in_a(txt('f(B,A). '), Prev)), cleanup(und(Prev)), no_exception, xfail)
+   # "[ISO:cor3] read_term/3: bug()".
+read_test26(VN) :- read_term(st_i, _, [variable_names(VN)]).
+
 % ---------------------------------------------------------------------------
 %! ## 8.14.2 write/1, write/2, writeq/1, writeq/2, write_term/2, write_term/3 ISO:core#p100
 
@@ -4350,6 +4363,11 @@ write_test21 :- with_out(bin([]), write(a), bin([])).
 :- test write_test22 + not_fails # "[Ciao] writeq/2".
 write_test22 :-
     with_out_s(txt(''), S, writeq(S, 'a\0\b'), txt("'a\\000\\b'")).
+
+% (GitHub #91: the write option variable_names/1 of Cor.3)
+:- test write_test23 + (not_fails, no_exception, xfail) # "[ISO:cor3] write_term/3: bug()".
+write_test23 :-
+    with_out_s(txt(''), S, write_term(S, f(X, Y), [variable_names(['X'=X, 'Y'=Y])]), txt("f(X,Y)")).
 
 % ---------------------------------------------------------------------------
 %! ## 8.14.3 op/3 ISO:core#p102
@@ -5557,6 +5575,27 @@ numberchars_test38 :- number_chars(100, [_, _]).
    # "[ISO:lg] number_chars/2".
 numberchars_test39 :- number_chars(1234, [1, 2, 3, 4]).
 
+% (GitHub #132: layout text before the number, comments included, as
+% read/1 skips it)
+:- test numberchars_test40(A) => (A = 1) + (no_exception, xfail)
+   # "[ISO:ciao] number_chars/2: bug()".
+numberchars_test40(A) :- number_chars(A, ['/', '*', '*', '/', '1']).
+
+:- test numberchars_test41(A) => (A = 1) + (no_exception, xfail)
+   # "[ISO:ciao] number_chars/2: bug()".
+numberchars_test41(A) :- number_chars(A, ['%', '\n', '1']).
+
+:- test numberchars_test42(A) => (A = -1) + (no_exception, xfail)
+   # "[ISO:ciao] number_chars/2: bug()".
+numberchars_test42(A) :- number_chars(A, [-, ' ', '1']).
+
+% (GitHub #132: a cyclic list of characters is type_error(list, L);
+% not run: today number_chars/2 loops on it, growing memory)
+% :- test numberchars_test43
+%    + (exception(error(type_error(list, _), _)), xfail)
+%    # "[ISO:ciao] number_chars/2: bug()".
+% numberchars_test43 :- L = ['1'|L], number_chars(_, L).
+
 % ---------------------------------------------------------------------------
 %! ## 8.16.8 number_codes/2 ISO:core#p112
 
@@ -5734,6 +5773,16 @@ setpflag_test5 :- set_prolog_flag(debug, trace).
    + exception(error(permission_error(modify, flag, max_arity), _))
    # "[ISO:eddbali] set_prolog_flag/2".
 setpflag_test6 :- set_prolog_flag(max_arity, 40).
+
+% (GitHub #128: string is not a value of double_quotes in ISO; restored
+% if it is accepted)
+:- test setpflag_test7
+   + (exception(error(domain_error(flag_value, double_quotes+string), _)), xfail)
+   # "[ISO:ciao] set_prolog_flag/2: bug()".
+setpflag_test7 :-
+    current_prolog_flag(double_quotes, Old),
+    set_prolog_flag(double_quotes, string),
+    set_prolog_flag(double_quotes, Old).
 
 % ---------------------------------------------------------------------------
 %! ## 8.17.2 current_prolog_flag/2 ISO:core#p113
