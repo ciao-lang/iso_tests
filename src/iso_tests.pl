@@ -1230,6 +1230,51 @@ not_uni_test14(X) :- \=(f(2, X), f(2, a(X))).
 
 not_uni_test15(X, Y) :- '\\='(f(X, Y, X, 1), f(a(X), a(Y), Y, 2)).
 
+% ---------------------------------------------------------------------------
+%! ## 8.2.4 subsumes_term/2 ISO:cor2#p6
+
+:- test subsumes_test1 + not_fails # "[ISO:cor2] subsumes_term/2".
+subsumes_test1 :- subsumes_term(a, a).
+
+:- test subsumes_test2(X, Y, Z) + not_fails # "[ISO:cor2] subsumes_term/2".
+subsumes_test2(X, Y, Z) :- subsumes_term(f(X, Y), f(Z, Z)).
+
+:- test subsumes_test3(X, Y, Z) + fails # "[ISO:cor2] subsumes_term/2".
+subsumes_test3(X, Y, Z) :- subsumes_term(f(Z, Z), f(X, Y)).
+
+:- test subsumes_test4(X) + fails # "[ISO:cor2] subsumes_term/2".
+subsumes_test4(X) :- subsumes_term(g(X), g(f(X))).
+
+:- test subsumes_test5(X) + fails # "[ISO:cor2] subsumes_term/2".
+subsumes_test5(X) :- subsumes_term(X, f(X)).
+
+:- test subsumes_test6(X, Y) + not_fails # "[ISO:cor2] subsumes_term/2".
+subsumes_test6(X, Y) :- subsumes_term(X, Y), subsumes_term(Y, f(X)).
+
+% (GitHub #84: variables in both terms; an integer and a variable)
+:- test subsumes_test7(X, Y) + fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test7(X, Y) :- subsumes_term(f(X, X), f(Y, X)).
+
+:- test subsumes_test8(X, Y) + not_fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test8(X, Y) :- subsumes_term(f(Y, X), f(X, X)).
+
+:- test subsumes_test9(X, Y) + fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test9(X, Y) :- subsumes_term(f(X, X, Y), f(Y, X, X)).
+
+:- test subsumes_test10(X, Y) + fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test10(X, Y) :- subsumes_term(f(X, Y), f(Y, X)).
+
+:- test subsumes_test11(X) + not_fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test11(X) :- subsumes_term(X, X).
+
+:- test subsumes_test12(X, Y) + fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test12(X, Y) :- subsumes_term(f(Y, Y), f(X, 0)).
+
+% (no variable is bound)
+:- test subsumes_test13(X, Y, Z) => (var(X), var(Y), var(Z), X \== Y)
+   + not_fails # "[ISO:ciao] subsumes_term/2".
+subsumes_test13(X, Y, Z) :- subsumes_term(f(X, Y), f(Z, Z)).
+
 % ===========================================================================
 %! # 8.3 Type testing
 %! ## 8.3.1 var/1 ISO:core#p67
