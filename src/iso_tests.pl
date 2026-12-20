@@ -4412,9 +4412,107 @@ write_test22 :-
     with_out_s(txt(''), S, writeq(S, 'a\0\b'), txt("'a\\000\\b'")).
 
 % (GitHub #91: the write option variable_names/1 of Cor.3)
-:- test write_test23 + (not_fails, no_exception, xfail) # "[ISO:cor3] write_term/3: bug()".
+:- test write_test23 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
 write_test23 :-
-    with_out_s(txt(''), S, write_term(S, f(X, Y), [variable_names(['X'=X, 'Y'=Y])]), txt("f(X,Y)")).
+    T = f(X, Y),
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['X'=X, 'Y'=Y])]), txt("f(X,Y)")).
+
+:- test write_test24 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test24 :-
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names([x=T])]), txt("x")).
+
+:- test write_test25 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test25 :-
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['x+y'=T])]), txt("x+y")).
+
+:- test write_test26 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test26 :-
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['))'=T])]), txt("))")).
+
+:- test write_test27 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test27 :-
+    T = a,
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['Any'=T])]), txt("a")).
+
+:- test write_test28 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test28 :-
+    T = '$VAR'(9),
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['_'=T])]), txt("'$VAR'(9)")).
+
+:- test write_test29 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test29 :-
+    T = (X,Y,Y),
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['Z'=Y, 'Y'=Y, 'X'=X])]), txt("X,Z,Z")).
+
+:- test write_test30 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test30 :-
+    T = (X,Y,Z),
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['X'=Z, 'X'=Y, 'X'=X])]), txt("X,X,X")).
+
+:- test write_test31 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test31 :-
+    T = (1 is X),
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['X'=X])]), txt("1 is X")).
+
+:- test write_test32 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test32 :-
+    T = [a|X],
+    with_out_s(txt(''), S, write_term(S, T, [quoted(true), variable_names(['X'=X])]), txt("[a|X]")).
+
+:- test write_test33 + (not_fails, no_exception) # "[ISO:wg17] write_term/3".
+write_test33 :-
+    with_out_s(txt(''), S, write_term(S, T, [variable_names(['Bad'=T]), variable_names(['Good'=T])]), txt("Good")).
+
+:- test write_test34 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test34 :- write_term(_, [variable_names(_)]).
+
+:- test write_test35 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test35 :- write_term(_, [variable_names([_])]).
+
+:- test write_test36 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test36 :- write_term(_, [variable_names([_=_])]).
+
+:- test write_test37 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test37 :- write_term(_, [variable_names(['T'=_|_])]).
+
+:- test write_test38
+   + exception(error(domain_error(write_option, variable_names(1)), _))
+   # "[ISO:wg17] write_term/2".
+write_test38 :- write_term(_, [variable_names(1)]).
+
+:- test write_test39
+   + exception(error(domain_error(write_option, variable_names([[]])), _))
+   # "[ISO:wg17] write_term/2".
+write_test39 :- write_term(_, [variable_names([[]])]).
+
+:- test write_test40
+   + exception(error(domain_error(write_option, variable_names(['T'=_|non_list])), _))
+   # "[ISO:wg17] write_term/2".
+write_test40 :- write_term(_, [variable_names(['T'=_|non_list])]).
+
+:- test write_test41
+   + exception(error(domain_error(write_option, variable_names([_-'T'])), _))
+   # "[ISO:wg17] write_term/2".
+write_test41 :- write_term(_, [variable_names([_-'T'])]).
+
+:- test write_test42
+   + exception(error(domain_error(write_option, variable_names([7=_])), _))
+   # "[ISO:wg17] write_term/2".
+write_test42 :- write_term(_, [variable_names([7=_])]).
+
+:- test write_test43
+   + exception(error(domain_error(write_option, variable_names([1+2=_])), _))
+   # "[ISO:wg17] write_term/2".
+write_test43 :- write_term(_, [variable_names([1+2=_])]).
+
+:- test write_test44
+   + exception(error(domain_error(write_option, variable_names(['$VAR'(9)=_])), _))
+   # "[ISO:wg17] write_term/2".
+write_test44 :- write_term(_, [variable_names(['$VAR'(9)=_])]).
 
 % ---------------------------------------------------------------------------
 %! ## 8.14.3 op/3 ISO:core#p102
