@@ -5622,26 +5622,53 @@ numberchars_test38 :- number_chars(100, [_, _]).
    # "[ISO:lg] number_chars/2".
 numberchars_test39 :- number_chars(1234, [1, 2, 3, 4]).
 
-% (GitHub #132: layout text before the number, comments included, as
-% read/1 skips it)
-:- test numberchars_test40(A) => (A = 1) + (no_exception, xfail)
-   # "[ISO:ciao] number_chars/2: bug()".
+% (GitHub #132: layout text before the number and after the minus sign,
+% comments included, as read/1 skips it)
+:- test numberchars_test40(A) => (A = 1) + no_exception
+   # "[ISO:wg17] number_chars/2".
 numberchars_test40(A) :- number_chars(A, ['/', '*', '*', '/', '1']).
 
-:- test numberchars_test41(A) => (A = 1) + (no_exception, xfail)
-   # "[ISO:ciao] number_chars/2: bug()".
+:- test numberchars_test41(A) => (A = 1) + no_exception
+   # "[ISO:wg17] number_chars/2".
 numberchars_test41(A) :- number_chars(A, ['%', '\n', '1']).
 
-:- test numberchars_test42(A) => (A = -1) + (no_exception, xfail)
-   # "[ISO:ciao] number_chars/2: bug()".
+:- test numberchars_test42(A) => (A = -1) + no_exception
+   # "[ISO:wg17] number_chars/2".
 numberchars_test42(A) :- number_chars(A, [-, ' ', '1']).
 
-% (GitHub #132: a cyclic list of characters is type_error(list, L);
-% not run: today number_chars/2 loops on it, growing memory)
-% :- test numberchars_test43
-%    + (exception(error(type_error(list, _), _)), xfail)
-%    # "[ISO:ciao] number_chars/2: bug()".
-% numberchars_test43 :- L = ['1'|L], number_chars(_, L).
+:- test numberchars_test43(A) => (A = -1) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test43(A) :- number_chars(A, [-, ' ', '/', '*', '*', '/', '1']).
+
+:- test numberchars_test44(A) => (A = 0) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test44(A) :- number_chars(A, [-, '%', '\n', '0']).
+
+:- test numberchars_test45(A) => (A = -1) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test45(A) :- number_chars(A, ['\'', -, '\'', '1']).
+
+:- test numberchars_test46 + exception(error(syntax_error(_), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test46 :- number_chars(_, [-, '/', '*', '*', '/', '1']).
+
+:- test numberchars_test47 + exception(error(syntax_error(_), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test47 :- number_chars(_, ['/', '*', '1']).
+
+:- test numberchars_test48 + exception(error(syntax_error(_), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test48 :- number_chars(_, ['%', '1']).
+
+:- test numberchars_test49 + exception(error(syntax_error(_), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test49 :- number_chars(_, ['\'', +, '\'', '1']).
+
+% (GitHub #132: a cyclic list; type_error(list, L) is not possible, as an
+% exception cannot have a cyclic term)
+:- test numberchars_test50 + exception(error(representation_error(term), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test50 :- L = ['1'|L], number_chars(_, L).
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.8 number_codes/2 ISO:core#p112
