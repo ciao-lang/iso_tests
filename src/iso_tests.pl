@@ -5873,15 +5873,20 @@ setpflag_test5 :- set_prolog_flag(debug, trace).
    # "[ISO:eddbali] set_prolog_flag/2".
 setpflag_test6 :- set_prolog_flag(max_arity, 40).
 
-% (GitHub #128: string is not a value of double_quotes in ISO; restored
-% if it is accepted)
+% (GitHub #128: string is not a value of double_quotes in ISO; Ciao adds
+% it, so this ISO test fails by design; see the paired setpflag_test7b)
 :- test setpflag_test7
    + (exception(error(domain_error(flag_value, double_quotes+string), _)), xfail)
-   # "[ISO:ciao] set_prolog_flag/2: bug()".
+   # "[ISO:ciao] set_prolog_flag/2".
 setpflag_test7 :-
     current_prolog_flag(double_quotes, Old),
     set_prolog_flag(double_quotes, string),
     set_prolog_flag(double_quotes, Old).
+
+:- test setpflag_test7b(X) => (X = string) + no_exception
+   # "[Ciao] set_prolog_flag/2".
+setpflag_test7b(X) :-
+    with_pflag(double_quotes, string, current_prolog_flag(double_quotes, X)).
 
 % ---------------------------------------------------------------------------
 %! ## 8.17.2 current_prolog_flag/2 ISO:core#p113
