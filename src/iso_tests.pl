@@ -3045,6 +3045,27 @@ open_test17 :-
 
 tty_available :- catch((open('/dev/tty', read, S), close(S)), _, fail).
 
+:- test open_test18 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] open/4".
+open_test18 :- open('/tmp/foo', write, _, [type(_)]).
+
+:- test open_test19 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] open/4".
+open_test19 :- open('/tmp/foo', write, _, [alias(_)]).
+
+:- test open_test20 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] open/4".
+open_test20 :- open('/tmp/foo', write, _, [eof_action(_)]).
+
+:- test open_test21 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] open/4".
+open_test21 :- open('/tmp/foo', write, _, [reposition(_)]).
+
+:- test open_test22
+   + exception(error(domain_error(stream_option, typex(_)), _))
+   # "[ISO:wg17] open/4".
+open_test22 :- open('/tmp/foo', write, _, [typex(_)]).
+
 % ---------------------------------------------------------------------------
 %! ## 8.11.6 close/1, close/2 ISO:core#p88
 
@@ -4513,6 +4534,26 @@ write_test43 :- write_term(_, [variable_names([1+2=_])]).
    + exception(error(domain_error(write_option, variable_names(['$VAR'(9)=_])), _))
    # "[ISO:wg17] write_term/2".
 write_test44 :- write_term(_, [variable_names(['$VAR'(9)=_])]).
+
+:- test write_test45 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test45 :- write_term(a, [quoted(_)]).
+
+:- test write_test46 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test46 :- write_term(a, [ignore_ops(_)]).
+
+:- test write_test47 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test47 :- write_term(a, [numbervars(_)]).
+
+:- test write_test48 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test48 :- write_term(a, [max_depth(_)]).
+
+:- test write_test49 + exception(error(instantiation_error, _))
+   # "[ISO:wg17] write_term/2".
+write_test49 :- write_term(a, [priority(_)]).
 
 % ---------------------------------------------------------------------------
 %! ## 8.14.3 op/3 ISO:core#p102
