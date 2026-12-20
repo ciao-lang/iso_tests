@@ -4320,9 +4320,27 @@ read_test25 :- read(_).
 
 % (GitHub #23: variable_names/1 in the order of first occurrence)
 :- test read_test26(VN) => (VN = ['B'=_, 'A'=_])
-   + (setup(w_in_a(txt('f(B,A). '), Prev)), cleanup(und(Prev)), no_exception, xfail)
-   # "[ISO:cor3] read_term/3: bug()".
+   + (setup(w_in_a(txt('f(B,A). '), Prev)), cleanup(und(Prev)), no_exception)
+   # "[ISO:cor3] read_term/3".
 read_test26(VN) :- read_term(st_i, _, [variable_names(VN)]).
+
+:- test read_test27
+   + (setup(w_in_a(txt('f(B,C,A,B,C,A,_,_D,E). '), Prev)), cleanup(und(Prev)), not_fails)
+   # "[ISO:cor3] read_term/3".
+read_test27 :-
+    read_term(st_i, T, [variables(Vs), variable_names(VN), singletons(Ss)]),
+    T = f(B,C,A,B,C,A,X,D,E),
+    Vs == [B,C,A,X,D,E],
+    VN == ['B'=B,'C'=C,'A'=A,'_D'=D,'E'=E],
+    Ss == ['_D'=D,'E'=E].
+
+:- test read_test28
+   + (setup(w_in_a(txt('circle(_Id_, _Radius_, _Color_). '), Prev)), cleanup(und(Prev)), not_fails)
+   # "[ISO:cor3] read_term/3 (GitHub #23)".
+read_test28 :-
+    read_term(st_i, T, [variable_names(VN)]),
+    T = circle(I,R,C),
+    VN == ['_Id_'=I,'_Radius_'=R,'_Color_'=C].
 
 % ---------------------------------------------------------------------------
 %! ## 8.14.2 write/1, write/2, writeq/1, writeq/2, write_term/2, write_term/3 ISO:core#p100
