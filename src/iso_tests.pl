@@ -3420,7 +3420,7 @@ getcode_test4(Code, X) :- get_code(st_i, Code), read(st_i, X).
    # "[ISO:core] get_char/2".
 getchar_test5(Char, X) :- get_char(st_i, Char), read_string_to_end(st_i, X).
 
-:- test getcode_test6(Code, X) => ( Code= 0'', X = "qwerty'" )
+:- test getcode_test6(Code, X) => ( Code= 0''', X = "qwerty'" )
    + (setup(w_in_a(txt("'qwerty'"), Prev)), cleanup(und(Prev)))
    # "[ISO:core] get_code/2".
 getcode_test6(Code, X) :- get_code(st_i, Code), read_string_to_end(st_i, X).
@@ -5669,6 +5669,31 @@ numberchars_test49 :- number_chars(_, ['\'', +, '\'', '1']).
 :- test numberchars_test50 + exception(error(representation_error(term), _))
    # "[ISO:wg17] number_chars/2".
 numberchars_test50 :- L = ['1'|L], number_chars(_, L).
+
+% (character codes with escapes, as read/1)
+:- test numberchars_test51(A) => (A = 7) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test51(A) :- number_chars(A, ['0', '\'', '\\', '7', '\\']).
+
+:- test numberchars_test52(A) => (A = 65) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test52(A) :- number_chars(A, ['0', '\'', '\\', x, '4', '1', '\\']).
+
+:- test numberchars_test53(A) => (A = 0) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test53(A) :- number_chars(A, ['0', '\'', '\\', '0', '\\']).
+
+:- test numberchars_test54(A) => (A = 39) + no_exception
+   # "[ISO:wg17] number_chars/2".
+numberchars_test54(A) :- number_chars(A, ['0', '\'', '\'', '\'']).
+
+:- test numberchars_test55 + exception(error(syntax_error(_), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test55 :- number_chars(_, ['0', '\'', '\\', '7']).
+
+:- test numberchars_test56 + exception(error(syntax_error(_), _))
+   # "[ISO:wg17] number_chars/2".
+numberchars_test56 :- number_chars(_, ['0', '\'', '\\', x, '\\']).
 
 % ---------------------------------------------------------------------------
 %! ## 8.16.8 number_codes/2 ISO:core#p112
