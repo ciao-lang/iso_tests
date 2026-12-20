@@ -1668,12 +1668,14 @@ arg_test15(X, Y) :- arg(2, foo(a, f(X, b), c), f(a, Y)).
 
 arg_test16 :- arg(1, 3, _).
 
-% (GitHub #129: with a bignum position the domain error is missing, it
-% fails)
+% (GitHub #129)
 :- test arg_test17
-   + (exception(error(domain_error(not_less_than_zero, _), _)), xfail)
-   # "[ISO:ciao] arg/3: bug()".
+   + exception(error(domain_error(not_less_than_zero, -1000000000000000000), _))
+   # "[ISO:ciao] arg/3".
 arg_test17 :- arg(-1000000000000000000, foo(a, b), _).
+
+:- test arg_test18 + fails # "[ISO:ciao] arg/3".
+arg_test18 :- arg(1000000000000000000, foo(a, b), _).
 
 % ---------------------------------------------------------------------------
 %! ## 8.5.3 =../2 ISO:core#p73
