@@ -2184,8 +2184,13 @@ asserta_test2 :- asserta((p_asserta2__legs(A, 4) :- animal(A))).
 
 % TODO:[JF] since predicate does not exist, it is made dynamic
 :- test asserta_test3
-   # "[ISO:core] asserta/1: bug(workaround)".
-asserta_test3 :- C = (p_asserta3__foo(A) :- A, call(A)), asserta(C). % TODO:[JF] tmp var to avoid static error
+   # "[ISO:core] asserta/1".
+asserta_test3 :- asserta((p_asserta3__foo(A) :- A, call(A))).
+
+% Same case, with the clause built at run time
+:- test asserta_test3b
+   # "[ISO:ciao] asserta/1".
+asserta_test3b :- C = (p_asserta3b__foo(A) :- A, call(A)), asserta(C).
 
 :- test asserta_test4 + exception(error(instantiation_error, _))
    # "[ISO:core] asserta/1".
@@ -2235,8 +2240,13 @@ assertz_test2 :- assertz((p_assertz2__legs(B, 2) :- bird(B))).
 
 % TODO:[JF] missing check that predicate is modified
 :- test assertz_test3
-   # "[ISO:core] assertz/1: bug(workaround)".
-assertz_test3 :- C = (p_assertz3__foo(X) :- X -> call(X)), assertz(C). % TODO:[JF] tmp var to avoid static error
+   # "[ISO:core] assertz/1".
+assertz_test3 :- assertz((p_assertz3__foo(X) :- X -> call(X))).
+
+% Same case, with the clause built at run time
+:- test assertz_test3b
+   # "[ISO:ciao] assertz/1".
+assertz_test3b :- C = (p_assertz3b__foo(X) :- X -> call(X)), assertz(C).
 
 :- test assertz_test4 + exception(error(instantiation_error, _))
    # "[ISO:core] assertz/1".
@@ -2377,12 +2387,16 @@ retract_test11(X) :- retract((atom(X) :- X == '[]')).
 
 % NOTE: using 'undef__' for predicates undefined on purpose
 
-% TODO:[JF] make sure that it works (see '$meta_exp'(spec, undef__foo/2, X)).
 :- test abolish_test1
    + not_fails
-   # "[ISO:core] abolish/1: bug()".
-%abolish_test1 :- G=abolish(undef__foo1/2), call(G), throw(iso_requires_no_warning). % TODO:[JF] it should succeed, silently, even if the predicate do not exists
-abolish_test1 :- X=undef__foo1/2, G=abolish(X), call(G). % TODO:[JF] it should succeed, silently, even if the predicate do not exists
+   # "[ISO:core] abolish/1".
+abolish_test1 :- abolish(undef__foo1/2).
+
+% Same case, with the goal built at run time
+:- test abolish_test1b
+   + not_fails
+   # "[ISO:ciao] abolish/1".
+abolish_test1b :- X=undef__foo1b/2, G=abolish(X), call(G).
 
 :- test abolish_test2
    + exception(error(instantiation_error, _))
